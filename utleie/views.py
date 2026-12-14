@@ -652,3 +652,63 @@ def husregler_send(request):
     Hendelse.objects.create(booking=b, bruker=request.user,
                             tekst=f"S34-info (husregler) {'åpnet i e-postprogram til' if manuelt else 'sendt på e-post til'} {til}")
     return JsonResponse({"ok": True})
+
+
+# ---------------------------------------------------------------- Økonomi
+@beskyttet(api=True)
+def okonomi(request):
+    idag = timezone.localdate()
+    aar = int(request.GET.get("aar") or idag.year)
+    tellende = [Booking.BEKREFTET, Booking.FAKTURERT]
+
+    def aarsdata(y):
+        qs = list(Booking.objects.filter(dato__year=y, status__in=tellende))
+        m = [{"antall": 0, "sum": 0, "vask": 0, "dager": 0, "privat": 0, "bedrift": 0} for _ in range(12)]
+        for b in qs:
+            r = m[b.dato.month - 1]
+            pris = int(b.pris or 0)
+            r["antall"] += 1
+            r["sum"] += pris
+            r["vask"] += int(b.vask_kostnad or 0)
+            r["dager"] += (b.slutt - b.dato).days + 1
+            r["bedrift" if (b.orgnr or hv.fornavn(b.tittel, b.orgnr) == "") else "privat"] += pris
+        return qs, m
+
+    qs, mnd = aarsdata(aar)
+    qs_f, mnd_f = aarsdata(aar - 1)
+    # Sammenlign samme periode i fjor når året pågår
+    pagar = aar == idag.year
+    grense = idag if pagar else datetime.date(aar, 12, 31)
+    try:
+        grense_f = grense.replace(year=aar - 1)
+    except ValueError:
+        grense_f = grense.replace(year=aar - 1, day=28)
+    hittil = [b for b in qs if b.dato <= grense]
+    hittil_f = [b for b in qs_f if b.dato <= grense_f]
+    sum_ = lambda lst: int(sum(b.pris or 0 for b in lst))
+    dager_i_perioden = (grense - datetime.date(aar, 1, 1)).days + 1
+    utleiedager = sum(min(b.slutt, grense) - b.dato for b in hittil if b.dato <= grense) if False else sum(((min(b.slutt, grense) - b.dato).days + 1) for b in hittil)
+    utleiedager_f = sum(((min(b.slutt, grense_f) - b.dato).days + 1) for b in hittil_f)
+    fremover = [b for b in qs if b.dato > idag]
+    typer, kunder = {}, {}
+    for b in qs:
+        t = b.type_arrangement or "Ikke oppgitt"
+        typer.setdefault(t, [0, 0]); typer[t][0] += 1; typer[t][1] += int(b.pris or 0)
+        k = b.tittel.split(",")[0].strip()
+        kunder.setdefault(k, [0, 0]); kunder[k][0] += 1; kunder[k][1] += int(b.pris or 0)
+    utest = cache.get("tt_utestaende")
+    return JsonResponse({
+        "aar": aar, "pagar": pagar, "grense": grense.isoformat(), "grenseFjor": grense_f.isoformat(),
+        "mnd": mnd, "mndFjor": mnd_f, "mndNavn": MND_KORT,
+        "hittil": {"sum": sum_(hittil), "antall": len(hittil), "dager": utleiedager, "periodeDager": dager_i_perioden,
+                   "vask": int(sum(b.vask_kostnad or 0 for b in hittil))},
+        "hittilFjor": {"sum": sum_(hittil_f), "antall": len(hittil_f), "dager": utleiedager_f},
+        "helaar": {"sum": sum_(qs), "antall": len(qs)}, "helaarFjor": {"sum": sum_(qs_f), "antall": len(qs_f)},
+        "fremover": {"sum": sum_(fremover), "antall": len(fremover)},
+        "fakturert": sum_([b for b in qs if b.status == Booking.FAKTURERT]),
+        "ikkeFakturert": sum_([b for b in qs if b.status == Booking.BEKREFTET and b.dato <= idag]),
+        "utestaende": utest["sum"] if utest else None,
+        "typer": sorted([[k, v[0], v[1]] for k, v in typer.items()], key=lambda x: -x[2]),
+        "kunder": sorted([[k, v[0], v[1]] for k, v in kunder.items()], key=lambda x: -x[2])[:10],
+        "privat": sum(r["privat"] for r in mnd), "bedrift": sum(r["bedrift"] for r in mnd),
+    })

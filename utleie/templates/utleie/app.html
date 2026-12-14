@@ -97,7 +97,7 @@ header .merke svg{height:30px;width:auto;display:block}header .merke span{font-s
 .helt .knapper{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap}
 .helt .knapper button{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:8px;padding:8px 13px;font:inherit;cursor:pointer}
 .helt .knapper button.hvit{background:#fff;color:var(--navy);font-weight:700}
-.kortrad{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.kortrad{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:14px}.hjem>*,.kortrad>*{min-width:0}
 .kort{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
 .kort h3{margin:0 0 10px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);display:flex;justify-content:space-between;align-items:center}
 .kort h3 a{font-size:12px;text-transform:none;letter-spacing:0;color:var(--accent);cursor:pointer}
@@ -119,6 +119,20 @@ header .merke svg{height:30px;width:auto;display:block}header .merke span{font-s
 .gjor{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line);cursor:pointer}.gjor:last-child{border:0}
 .gjor .n{min-width:24px;text-align:center;border-radius:11px;background:var(--bg);font-weight:700}.gjor .n.v{background:var(--bad);color:#fff}
 @media (max-width:700px){.fane{overflow-x:auto;max-width:100%}.fane button{white-space:nowrap}.helt img{height:190px;right:-30px;bottom:-70px;opacity:.3}.helt p{max-width:100%}.helt h1{font-size:24px}header .merke span{display:none}}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(160px,45%),1fr));gap:12px}
+.kpi>div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.kpi small{display:block;color:var(--muted);font-size:12px;letter-spacing:.04em}.kpi b{display:block;font-family:Georgia,serif;font-weight:400;font-size:clamp(20px,4vw,26px);margin:4px 0 2px}
+.kpi .d{font-size:12.5px;font-weight:600}.kpi .d.opp{color:#1d7a36}.kpi .d.ned{color:var(--bad)}.kpi .d.lik{color:var(--muted)}
+.lgd{display:flex;gap:6px;align-items:center;text-transform:none;letter-spacing:0;font-size:12px;color:var(--muted)}.lgd i{display:inline-block;width:10px;height:10px;border-radius:2px}.lgd i.n{background:var(--navy)}.lgd i.f{background:#a7b6c4;margin-left:6px}
+.graf svg{display:block;width:100%;height:auto;overflow:visible}.graf .akse{font-size:11px;fill:#5d6b7a}.graf .gl{stroke:#e6eaef}
+.graf rect.s{cursor:pointer}.graf rect.hit{fill:transparent;cursor:pointer}.graf .hov rect.s{opacity:.85}
+.tips{position:fixed;pointer-events:none;background:#1b2430;color:#fff;font-size:12.5px;padding:8px 10px;border-radius:8px;z-index:200;line-height:1.45;box-shadow:0 6px 20px rgba(0,0,0,.2)}
+.tips i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;box-shadow:0 0 0 1px rgba(255,255,255,.7)}
+.okotab{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}.okotab th,.okotab td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+.okotab th:first-child,.okotab td:first-child{text-align:left}.okotab th{font-size:12px;color:var(--muted);font-weight:600}.okotab tr.tot td{font-weight:700;border-top:2px solid var(--line)}
+.okotab .opp{color:#1d7a36}.okotab .ned{color:var(--bad)}.okotab tr.fram td{color:var(--muted)}
+.rader div{display:grid;grid-template-columns:1fr 60px 110px;gap:10px;padding:6px 0;border-bottom:1px solid var(--line);font-size:13.5px}.rader div:last-child{border:0}.rader span:not(:first-child){text-align:right;font-variant-numeric:tabular-nums}
+.rader .bar{grid-column:1/-1;height:4px;border-radius:2px;background:var(--bg);margin-top:-3px}.rader .bar i{display:block;height:100%;border-radius:2px;background:var(--navy)}
 .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;z-index:100}
 @media (max-width:700px){#sok{width:130px}.liste .r{grid-template-columns:80px 1fr;}.liste .r .x{display:none}header b{display:none}}
 </style>
@@ -141,7 +155,7 @@ header .merke svg{height:30px;width:auto;display:block}header .merke span{font-s
 </header>
 <main>
   <div class="verktoy">
-    <div class="fane"><button id="visHjem" class="på">Hjem</button><button id="visKal">Kalender</button><button id="visListe">Liste</button><button id="visHenv">Henvendelser <span id="henvAnt" class="teller" hidden></span></button></div>
+    <div class="fane"><button id="visHjem" class="på">Hjem</button><button id="visKal">Kalender</button><button id="visListe">Liste</button><button id="visOko">Økonomi</button><button id="visHenv">Henvendelser <span id="henvAnt" class="teller" hidden></span></button></div>
     <div class="forkl" id="forkl"><span><i style="background:var(--fore)"></i>Forespørsel</span><span><i style="background:var(--rod)"></i>Bekreftet</span><span><i style="background:var(--gronn)"></i>Fakturert</span><span><i style="background:var(--gul)"></i>Intern / blokkert</span><span><b style="color:var(--bad)">V</b> = vask ikke bestilt (neste 60 dager)</span></div>
     <div class="sum" id="sum"></div>
   </div>
@@ -159,6 +173,22 @@ header .merke svg{height:30px;width:auto;display:block}header .merke span{font-s
   <div class="oppf" id="oppf" hidden></div>
   <div class="rull" id="kalWrap"><table class="kal" id="kal"></table></div>
   <div class="liste" id="liste" hidden></div>
+  <div id="oko" class="hjem" hidden>
+    <div class="kpi" id="okoKpi"></div>
+    <div class="kortrad">
+      <div class="kort graf"><h3>Omsetning per måned <span class="lgd"><i class="n"></i><span class="ar1"></span><i class="f"></i><span class="ar0"></span></span></h3><div id="okoOms"></div></div>
+      <div class="kort graf"><h3>Antall utleier per måned <span class="lgd"><i class="n"></i><span class="ar1"></span><i class="f"></i><span class="ar0"></span></span></h3><div id="okoAnt"></div></div>
+    </div>
+    <div class="kortrad">
+      <div class="kort graf"><h3>Akkumulert omsetning gjennom året</h3><div id="okoAkk"></div></div>
+      <div class="kort"><h3>Største kunder</h3><div id="okoKunder"></div></div>
+    </div>
+    <div class="kort"><h3>Måned for måned <a id="okoCsv">Last ned CSV</a></h3><div style="overflow:auto"><table class="okotab" id="okoTab"></table></div></div>
+    <div class="kortrad">
+      <div class="kort"><h3>Type arrangement</h3><div id="okoTyper"></div></div>
+      <div class="kort"><h3>Status og fakturering</h3><div id="okoStatus"></div></div>
+    </div>
+  </div>
   <div id="henv" hidden>
     <div style="display:flex;gap:8px;align-items:center;margin:0 0 10px;flex-wrap:wrap">
       <button class="btn pri" id="limInnKnapp">+ Lim inn e-post</button>
@@ -329,6 +359,7 @@ async function last() {
   if (!data) return;
   tegnOppf(); tegnKal(); tegnListe(); tegnSum();
   if (vis === "hjem") lastHjem();
+  if (vis === "oko") lastOko();
 }
 
 function perDag() {
@@ -703,6 +734,104 @@ $("#infoKladd").onclick = () => {
   setTimeout(() => { $("#infoDlg").close(); dlg.close(); toast("E-post lastet ned – åpne filen for å sende fra Outlook"); last(); }, 600);
 };
 
+// ---------- Økonomi ----------
+const NAVY = "#293b49", GRAA = "#a7b6c4";
+let tips = null;
+function visTips(e, html) { if (!tips) { tips = document.createElement("div"); tips.className = "tips"; document.body.append(tips); } tips.innerHTML = html; tips.hidden = false;
+  const x = Math.min(e.clientX + 14, innerWidth - tips.offsetWidth - 8), y = Math.max(8, e.clientY - tips.offsetHeight - 10); tips.style.left = x + "px"; tips.style.top = y + "px"; }
+function skjulTips() { if (tips) tips.hidden = true; }
+function pen(maks) { // pen akseinndeling
+  if (maks <= 0) return [1, [0, 1]]; const steg0 = maks / 4, p = Math.pow(10, Math.floor(Math.log10(steg0))), f = steg0 / p;
+  const steg = (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * p, topp = Math.ceil(maks / steg) * steg; const t = []; for (let v = 0; v <= topp + 1e-9; v += steg) t.push(v); return [topp, t]; }
+const kort = v => v >= 1e6 ? (v / 1e6).toLocaleString("nb-NO", {maximumFractionDigits: 1}) + " mill" : v >= 1000 ? Math.round(v / 1000) + "k" : String(Math.round(v));
+function gruppeStolper(id, a, b, navn, fmtV, ar) {
+  const W = 560, H = 220, L = 44, R = 6, T = 10, B = 24, iw = W - L - R, ih = H - T - B, [topp, ticks] = pen(Math.max(...a, ...b));
+  const gw = iw / 12, bw = Math.min(16, (gw - 8) / 2), y = v => T + ih - v / topp * ih;
+  let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${navn}">`;
+  for (const t of ticks) svg += `<line class="gl" x1="${L}" x2="${W - R}" y1="${y(t)}" y2="${y(t)}"/><text class="akse" x="${L - 6}" y="${y(t) + 4}" text-anchor="end">${fmtV === "kr" ? kort(t) : t}</text>`;
+  const stolpe = (x, v, farge) => { if (!v) return ""; const h = Math.max(2, ih - (y(v) - T)), yy = T + ih - h, r = Math.min(4, h / 2, bw / 2);
+    return `<path class="s" fill="${farge}" d="M${x},${T + ih} V${yy + r} Q${x},${yy} ${x + r},${yy} H${x + bw - r} Q${x + bw},${yy} ${x + bw},${yy + r} V${T + ih} Z"/>`; };
+  for (let m = 0; m < 12; m++) {
+    const x0 = L + m * gw + (gw - 2 * bw - 2) / 2;
+    svg += `<g data-m="${m}">${stolpe(x0, b[m], GRAA)}${stolpe(x0 + bw + 2, a[m], NAVY)}<rect class="hit" x="${L + m * gw}" y="${T}" width="${gw}" height="${ih}"/></g>`;
+    svg += `<text class="akse" x="${L + m * gw + gw / 2}" y="${H - 6}" text-anchor="middle">${MND[m].slice(0, 3)}</text>`;
+  }
+  svg += `<line x1="${L}" x2="${W - R}" y1="${T + ih}" y2="${T + ih}" stroke="#c9d0d8"/></svg>`;
+  const el = $(id); el.innerHTML = svg;
+  el.querySelectorAll("g[data-m]").forEach(g => {
+    const m = +g.dataset.m, f = v => fmtV === "kr" ? "kr " + kr(v) : v, d = b[m] ? Math.round((a[m] - b[m]) / b[m] * 100) : null;
+    g.addEventListener("mousemove", e => visTips(e, `<b>${MND[m][0].toUpperCase() + MND[m].slice(1)}</b><br><i style="background:${NAVY}"></i>${ar}: ${f(a[m])}<br><i style="background:${GRAA}"></i>${ar - 1}: ${f(b[m])}${d !== null ? `<br>${d >= 0 ? "+" : ""}${d} %` : ""}`));
+    g.addEventListener("mouseleave", skjulTips);
+  });
+}
+function akkLinjer(id, a, b, ar, grense) {
+  const W = 560, H = 220, L = 52, R = 56, T = 12, B = 24, iw = W - L - R, ih = H - T - B;
+  const ca = [], cb = []; a.reduce((s, v, i) => (ca[i] = s + v, s + v), 0); b.reduce((s, v, i) => (cb[i] = s + v, s + v), 0);
+  const gm = grense ? parse(grense).getMonth() : 11, ca2 = ca.slice(0, gm + 1);
+  const [topp, ticks] = pen(Math.max(...ca, ...cb)), x = i => L + (i + 0.5) / 12 * iw, y = v => T + ih - v / topp * ih;
+  let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Akkumulert omsetning">`;
+  for (const t of ticks) svg += `<line class="gl" x1="${L}" x2="${W - R}" y1="${y(t)}" y2="${y(t)}"/><text class="akse" x="${L - 6}" y="${y(t) + 4}" text-anchor="end">${kort(t)}</text>`;
+  const linje = (arr, farge, strek) => `<polyline fill="none" stroke="${farge}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" ${strek ? 'stroke-dasharray="4 4"' : ""} points="${arr.map((v, i) => `${x(i)},${y(v)}`).join(" ")}"/>`;
+  svg += linje(cb, GRAA) + linje(ca2, NAVY);
+  if (ca.length > ca2.length) svg += linje(ca.slice(gm), NAVY, true).replace(/points="([^"]*)"/, (m0, pts) => `points="${pts.split(" ").map((p, k) => { const [px, py] = p.split(","); return `${x(gm + k)},${py}`; }).join(" ")}"`);
+  const sl = ca2.length - 1, endA = ca[11], endB = cb[11];
+  let ya = y(endA) + 4, yb = y(endB) + 4; if (Math.abs(ya - yb) < 14) { if (ya < yb) yb = ya + 14; else ya = yb + 14; }
+  svg += `<circle cx="${x(sl)}" cy="${y(ca2[sl])}" r="4" fill="${NAVY}" stroke="#fff" stroke-width="2"/>`;
+  svg += `<text class="akse" x="${x(11) + 8}" y="${ya}" style="fill:#1b2430;font-weight:600">${ar}</text><text class="akse" x="${x(11) + 8}" y="${yb}">${ar - 1}</text>`;
+  for (let m = 0; m < 12; m += 1) svg += `<text class="akse" x="${x(m)}" y="${H - 6}" text-anchor="middle">${MND[m].slice(0, 3)}</text>`;
+  for (let m = 0; m < 12; m++) svg += `<rect class="hit" data-m="${m}" x="${L + m / 12 * iw}" y="${T}" width="${iw / 12}" height="${ih}"/>`;
+  svg += `</svg>`;
+  const el = $(id); el.innerHTML = svg + `<div style="font-size:11px;color:var(--muted);margin-top:4px">${ca.length > ca2.length ? "Stiplet: bookinger som allerede ligger i kalenderen resten av året." : ""}</div>`;
+  el.querySelectorAll("rect.hit").forEach(r => { const m = +r.dataset.m;
+    r.addEventListener("mousemove", e => visTips(e, `<b>Hittil ved utgangen av ${MND[m]}</b><br><i style="background:${NAVY}"></i>${ar}: kr ${kr(ca[m])}<br><i style="background:${GRAA}"></i>${ar - 1}: kr ${kr(cb[m])}`));
+    r.addEventListener("mouseleave", skjulTips); });
+}
+function endring(a, b, kr_) { if (!b) return `<span class="d lik">${a ? "ny i år" : "–"}</span>`; const p = Math.round((a - b) / b * 100);
+  return `<span class="d ${p > 0 ? "opp" : p < 0 ? "ned" : "lik"}">${p > 0 ? "▲ +" : p < 0 ? "▼ " : ""}${p} %</span>`; }
+let okoData = null;
+async function lastOko() {
+  const o = okoData = await api(`/api/okonomi/?aar=${aar}`); if (!o) return;
+  const A = o.aar, h = o.hittil, hf = o.hittilFjor, per = o.pagar ? `hittil i år (til ${fmt(o.grense)})` : `hele ${A}`;
+  const snitt = h.antall ? h.sum / h.antall : 0, snittF = hf.antall ? hf.sum / hf.antall : 0;
+  document.querySelectorAll("#oko .ar1").forEach(e => e.textContent = A); document.querySelectorAll("#oko .ar0").forEach(e => e.textContent = A - 1);
+  $("#okoKpi").innerHTML = `
+    <div><small>Omsetning ${per}</small><b>kr ${kr(h.sum)}</b>${endring(h.sum, hf.sum)} <small style="display:inline">mot kr ${kr(hf.sum)} samme periode ${A - 1}</small></div>
+    <div><small>Antall utleier ${o.pagar ? "hittil" : ""}</small><b>${h.antall}</b>${endring(h.antall, hf.antall)} <small style="display:inline">mot ${hf.antall} i ${A - 1}</small></div>
+    <div><small>Snittpris per utleie</small><b>kr ${kr(Math.round(snitt))}</b>${endring(snitt, snittF)} <small style="display:inline">mot kr ${kr(Math.round(snittF))}</small></div>
+    <div><small>Belegg (utleiedager)</small><b>${h.periodeDager ? Math.round(h.dager / h.periodeDager * 100) : 0} %</b><span class="d lik">${h.dager} av ${h.periodeDager} dager</span></div>
+    ${o.pagar ? `<div><small>Booket resten av året</small><b>kr ${kr(o.fremover.sum)}</b><span class="d lik">${o.fremover.antall} utleier · hele året kr ${kr(o.helaar.sum)}</span></div>` : `<div><small>Hele ${A - 1}</small><b>kr ${kr(o.helaarFjor.sum)}</b><span class="d lik">${o.helaarFjor.antall} utleier</span></div>`}`;
+  const sa = o.mnd.map(r => r.sum), sb = o.mndFjor.map(r => r.sum), na = o.mnd.map(r => r.antall), nb = o.mndFjor.map(r => r.antall);
+  gruppeStolper("#okoOms", sa, sb, "Omsetning per måned", "kr", A);
+  gruppeStolper("#okoAnt", na, nb, "Antall utleier per måned", "n", A);
+  akkLinjer("#okoAkk", sa, sb, A, o.pagar ? o.grense : null);
+  const gm = o.pagar ? parse(o.grense).getMonth() : 12;
+  let t = `<thead><tr><th>Måned</th><th>Utleier ${A}</th><th>${A - 1}</th><th>Omsetning ${A}</th><th>${A - 1}</th><th>Endring</th><th>Snittpris</th><th>Utleiedager</th></tr></thead><tbody>`;
+  const pros = (a, b) => b ? `<span class="${a >= b ? "opp" : "ned"}">${a >= b ? "+" : ""}${Math.round((a - b) / b * 100)} %</span>` : (a ? "ny" : "–");
+  for (let m = 0; m < 12; m++) { const r = o.mnd[m], f = o.mndFjor[m];
+    t += `<tr class="${m > gm ? "fram" : ""}"><td>${MND[m][0].toUpperCase() + MND[m].slice(1)}${m > gm ? " (booket)" : ""}</td><td>${r.antall}</td><td>${f.antall}</td><td>kr ${kr(r.sum)}</td><td>kr ${kr(f.sum)}</td><td>${pros(r.sum, f.sum)}</td><td>${r.antall ? "kr " + kr(Math.round(r.sum / r.antall)) : "–"}</td><td>${r.dager}</td></tr>`; }
+  const S = k => o.mnd.reduce((x, r) => x + r[k], 0), SF = k => o.mndFjor.reduce((x, r) => x + r[k], 0);
+  t += `<tr class="tot"><td>Totalt ${A}</td><td>${S("antall")}</td><td>${SF("antall")}</td><td>kr ${kr(S("sum"))}</td><td>kr ${kr(SF("sum"))}</td><td>${pros(S("sum"), SF("sum"))}</td><td>${S("antall") ? "kr " + kr(Math.round(S("sum") / S("antall"))) : "–"}</td><td>${S("dager")}</td></tr></tbody>`;
+  $("#okoTab").innerHTML = t;
+  const radliste = (liste) => { const maks = Math.max(1, ...liste.map(x => x[2]));
+    return `<div class="rader">${liste.map(([n, a, v]) => `<div><span>${esc(n)}</span><span>${a} stk</span><span>kr ${kr(v)}</span><span class="bar"><i style="width:${v / maks * 100}%"></i></span></div>`).join("") || "<p style='color:var(--muted)'>Ingen data</p>"}</div>`; };
+  $("#okoKunder").innerHTML = radliste(o.kunder);
+  $("#okoTyper").innerHTML = radliste(o.typer) + (o.typer.length && o.typer[0][0] === "Ikke oppgitt" ? `<p style="font-size:12px;color:var(--muted)">Importerte bookinger fra Excel mangler som regel type. Nye bookinger og henvendelser fyller det ut.</p>` : "");
+  $("#okoStatus").innerHTML = `<div class="rader">
+    <div><span>Fakturert</span><span></span><span>kr ${kr(o.fakturert)}</span></div>
+    <div><span>Gjennomført, ikke fakturert</span><span></span><span>kr ${kr(o.ikkeFakturert)}</span></div>
+    <div><span>Booket fremover</span><span>${o.fremover.antall} stk</span><span>kr ${kr(o.fremover.sum)}</span></div>
+    ${o.utestaende !== null ? `<div><span>Utestående i Tripletex (alle fakturaer)</span><span></span><span>kr ${kr(o.utestaende)}</span></div>` : ""}
+    <div><span>Vaskekostnader registrert</span><span></span><span>kr ${kr(h.vask)}</span></div></div>
+    <p style="font-size:12px;color:var(--muted)">Omsetning = bekreftede og fakturerte bookinger, fordelt på startdato. Interne/blokkerte og kansellerte er ikke med. Beløp som lagt inn i bookingen.</p>`;
+}
+$("#okoCsv").onclick = () => {
+  if (!okoData) return; const o = okoData, A = o.aar;
+  const rad = [["Måned", `Utleier ${A}`, `Utleier ${A - 1}`, `Omsetning ${A}`, `Omsetning ${A - 1}`, "Utleiedager"]];
+  for (let m = 0; m < 12; m++) rad.push([MND[m], o.mnd[m].antall, o.mndFjor[m].antall, o.mnd[m].sum, o.mndFjor[m].sum, o.mnd[m].dager]);
+  const csv = "﻿" + rad.map(r => r.join(";")).join("\r\n"), a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([csv], {type: "text/csv"})); a.download = `Strandkaien34-okonomi-${A}.csv`; a.click();
+};
+
 // ---------- klikk ----------
 document.addEventListener("click", e => {
   const id = e.target.closest("[data-id]"); if (id && !e.target.closest("dialog")) { aapne(+id.dataset.id); $("#sokres").hidden = true; return; }
@@ -716,13 +845,16 @@ $("#neste").onclick = () => { aar++; last(); };
 $("#menyKnapp").onclick = () => $("#meny").hidden = !$("#meny").hidden;
 function visFane(f) {
   vis = f;
-  $("#hjem").hidden = f !== "hjem"; $("#kalWrap").hidden = f !== "kal"; $("#liste").hidden = f !== "liste"; $("#henv").hidden = f !== "henv";
-  $("#oppf").hidden = f === "hjem" || f === "henv"; $("#forkl").hidden = f === "hjem" || f === "henv"; $("#sum").hidden = f === "hjem" || f === "henv";
-  for (const [id, n] of [["#visHjem","hjem"],["#visKal","kal"],["#visListe","liste"],["#visHenv","henv"]]) $(id).classList.toggle("på", f === n);
+  $("#oko").hidden = f !== "oko"; $("#hjem").hidden = f !== "hjem"; $("#kalWrap").hidden = f !== "kal"; $("#liste").hidden = f !== "liste"; $("#henv").hidden = f !== "henv";
+  const ren = ["hjem","henv","oko"].includes(f);
+  $("#oppf").hidden = ren; $("#forkl").hidden = ren; $("#sum").hidden = ren;
+  for (const [id, n] of [["#visHjem","hjem"],["#visKal","kal"],["#visListe","liste"],["#visOko","oko"],["#visHenv","henv"]]) $(id).classList.toggle("på", f === n);
+  if (f === "oko") lastOko();
   if (f === "henv") lastHenv();
   if (f === "hjem") lastHjem();
 }
 $("#visHjem").onclick = () => visFane("hjem");
+$("#visOko").onclick = () => visFane("oko");
 $("#visKal").onclick = () => visFane("kal");
 $("#visListe").onclick = () => visFane("liste");
 $("#visHenv").onclick = () => visFane("henv");

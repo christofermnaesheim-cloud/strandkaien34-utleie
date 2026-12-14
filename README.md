@@ -33,6 +33,12 @@ Django + PostgreSQL, hostet på Railway (samme oppsett som Boat Adventure Drift)
 - Forfall 14 dager. «Forfalt, ikke betalt» i oppfølgingen, med knappen **Sjekk Tripletex** som registrerer betalte fakturaer.
 - Nøkkelen trenger tilgang til kunder, produkter, ordre, faktura og (lese) innbetalinger. Ikke lønn, bank eller bilag.
 
+## Økonomi
+- Fanen **Økonomi** (følger året øverst): omsetning, antall utleier, snittpris og belegg hittil i år mot samme periode i fjor,
+  omsetning og antall per måned mot fjoråret, akkumulert omsetning, tabell måned for måned (last ned CSV), største kunder,
+  type arrangement og status for fakturering.
+- Omsetning = bekreftede og fakturerte bookinger fordelt på startdato, med beløpet som er lagt inn i bookingen.
+
 ## Husregler på e-post
 - Knappen **✉ Send husregler …** i bookingen viser e-posten (personlig hilsen, dato og husreglene fra «S34 info ved leie»).
 - **Åpne i Outlook med vedlegg** laster ned en e-postkladd (.eml med `X-Unsent: 1`) som Outlook åpner som ny e-post med
