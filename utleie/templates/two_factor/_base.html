@@ -2,14 +2,14 @@
 <html lang="nb">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#1f3a4d">
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#293b49">
 <title>{% block title %}Logg inn{% endblock %} · Strandkaien 34</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%226%22 fill=%22%231f3a4d%22/%3E%3Ctext x=%2216%22 y=%2222%22 font-size=%2214%22 font-family=%22sans-serif%22 font-weight=%22700%22 fill=%22white%22 text-anchor=%22middle%22%3ES34%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%226%22 fill=%22%23293b49%22/%3E%3Ctext x=%2216%22 y=%2222%22 font-size=%2214%22 font-family=%22sans-serif%22 font-weight=%22700%22 fill=%22white%22 text-anchor=%22middle%22%3ES34%3C/text%3E%3C/svg%3E">
 <style>
-:root{--navy:#1f3a4d;--cyan:#2f7f9e;--ink:#14213d;--muted:#5b6b82;--line:#dbe3ee;--bg:#f3f6fa;--panel:#fff;--bad:#c0392b}
+:root{--navy:#293b49;--cyan:#3f7d99;--ink:#14213d;--muted:#5b6b82;--line:#dbe3ee;--bg:#f3f6fa;--panel:#fff;--bad:#c0392b}
 @media (prefers-color-scheme:dark){:root{--ink:#e6edf6;--muted:#9fb0c6;--line:#2a3a52;--bg:#0e1726;--panel:#152238}}
 *{box-sizing:border-box}[hidden]{display:none!important}form p label,form th label{margin:0}form table{width:100%}form th{text-align:left;font-weight:600;padding:10px 0 4px;display:block}form td{display:block;padding:0 0 6px}body{margin:0;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
-header{background:var(--navy);color:#fff;padding:20px}header .w{max-width:520px;margin:0 auto;display:flex;align-items:center;gap:14px}header img{height:38px}header b{font-size:18px}
+header{background:var(--navy);color:#fff;padding:34px 20px 30px;position:relative;overflow:hidden}header .merke svg{height:42px;width:auto;display:block;color:#fff}header .under{font-size:12px;letter-spacing:.16em;text-transform:uppercase;opacity:.7;align-self:flex-end;padding-bottom:4px}header::after{content:"";position:absolute;right:max(16px,calc(50% - 300px));top:14px;width:130px;height:170px;background:url({% static "utleie/bygg.png" %}) no-repeat center top/contain;opacity:.18}header .w{max-width:520px;margin:0 auto;display:flex;align-items:center;gap:14px}header img{height:38px}header b{font-size:18px}
 main{max-width:520px;margin:28px auto;padding:0 16px}.kort{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:24px}
 h1{font-size:24px;margin:0 0 8px}p{color:var(--muted)}label{display:block;font-weight:600;margin:14px 0 6px}
 input[type=text],input[type=password],input[type=email],input[type=tel],input[type=number],select{width:100%;font:inherit;font-size:16px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink)}
@@ -25,7 +25,7 @@ footer{max-width:520px;margin:0 auto 30px;padding:0 16px;font-size:13px;color:va
 {% block extra_media %}{% endblock %}
 </head>
 <body>
-<header><div class="w"><b>Strandkaien 34 · Utleie</b></div></header>
+<header><div class="w"><span class="merke">{% include "utleie/ordmerke.svg" %}</span><span class="under">Utleie</span></div></header>
 <main><div class="kort">{% block content_wrapper %}{% block content %}{% endblock %}{% endblock %}</div>
 {% if request.user.is_authenticated %}<p style="margin-top:16px"><a href="/">← Til oversikten</a></p>{% endif %}</main>
 <footer>Kun til internt bruk i Strandkaien 34 AS.</footer>

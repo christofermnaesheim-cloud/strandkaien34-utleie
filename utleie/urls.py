@@ -7,6 +7,7 @@ urlpatterns = [
     path("", views.app, name="app"),
     path("helse/", views.helse, name="helse"),
     path("api/aar/<int:aar>/", views.aar, name="aar"),
+    path("api/hjem/", views.hjem, name="hjem"),
     path("api/booking/<int:bid>/", views.booking, name="booking"),
     path("api/booking/lagre/", views.lagre, name="lagre"),
     path("api/booking/slett/", views.slett, name="slett"),

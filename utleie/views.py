@@ -477,3 +477,56 @@ def henvendelse_til_booking(request):
             h.status = Henvendelse.BOOKET
         h.save()
     return JsonResponse({"ok": True, "booking": b.id})
+
+
+# ---------------------------------------------------------------- Hjem
+MND_KORT = ["jan", "feb", "mar", "apr", "mai", "jun", "jul", "aug", "sep", "okt", "nov", "des"]
+
+
+@beskyttet(api=True)
+def hjem(request):
+    idag = timezone.localdate()
+    t = timezone.localtime().hour
+    hilsen = "God natt" if t < 5 else "God morgen" if t < 10 else "God dag" if t < 17 else "God kveld"
+    aktive = Booking.objects.exclude(status=Booking.KANSELLERT)
+    kommende = aktive.exclude(status=Booking.INTERN).filter(Q(dato__gte=idag) | Q(til_dato__gte=idag)).order_by("dato")[:6]
+    # Fredager og lørdager de neste 10 helgene
+    tatt = {}
+    slutt = idag + datetime.timedelta(days=75)
+    for b in aktive.filter(dato__lte=slutt).filter(Q(dato__gte=idag) | Q(til_dato__gte=idag)):
+        d = b.dato
+        while d <= b.slutt:
+            tatt.setdefault(d, b)
+            d += datetime.timedelta(days=1)
+    helger = []
+    d = idag + datetime.timedelta(days=(4 - idag.weekday()) % 7)
+    while len(helger) < 10:
+        rad = {"uke": d.isocalendar()[1], "dager": []}
+        for dd in (d, d + datetime.timedelta(days=1)):
+            b = tatt.get(dd)
+            rad["dager"].append({"dato": dd.isoformat(), "ledig": b is None, "tittel": b.tittel if b else "", "status": b.status if b else "", "id": b.id if b else None})
+        helger.append(rad)
+        d += datetime.timedelta(days=7)
+    # Året
+    aar_qs = aktive.filter(dato__year=idag.year, status__in=[Booking.BEKREFTET, Booking.FAKTURERT])
+    per_mnd = [0] * 12
+    for b in aar_qs:
+        per_mnd[b.dato.month - 1] += int(b.pris or 0)
+    fjor = [0] * 12
+    for b in aktive.filter(dato__year=idag.year - 1, status__in=[Booking.BEKREFTET, Booking.FAKTURERT]):
+        fjor[b.dato.month - 1] += int(b.pris or 0)
+    sum_ = lambda qs: int(sum(b.pris or 0 for b in qs))
+    nye = Henvendelse.objects.filter(status=Henvendelse.NY)[:4]
+    return JsonResponse({
+        "idag": idag.isoformat(), "hilsen": hilsen, "navn": request.user.first_name or request.user.get_username().capitalize(),
+        "kommende": [{**_ut(b), "dagerTil": (b.dato - idag).days} for b in kommende],
+        "helger": helger,
+        "aar": {"aar": idag.year, "antall": aar_qs.count(), "sum": sum_(aar_qs),
+                "fakturert": sum_(aar_qs.filter(status=Booking.FAKTURERT)),
+                "utestaende": sum_(Booking.objects.filter(tripletex_faktura_id__isnull=False, betalt_dato__isnull=True)),
+                "hittil": sum_(aar_qs.filter(dato__lte=idag)), "perMnd": per_mnd, "fjor": fjor, "mnd": MND_KORT},
+        "henvendelser": {"antall": Henvendelse.objects.filter(status=Henvendelse.NY).count(),
+                         "liste": [{"id": h.id, "navn": h.navn or h.epost, "fra": h.dato_fra.isoformat() if h.dato_fra else "",
+                                    "type": h.type_arrangement, "ledig": hv.ledighet(h)["status"]} for h in nye]},
+        "oppfolging": _oppfolging(idag),
+    })

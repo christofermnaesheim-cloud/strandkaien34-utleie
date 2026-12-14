@@ -1,12 +1,12 @@
-<!doctype html>
+{% load static %}<!doctype html>
 <html lang="nb">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#1f3a4d">
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#293b49">
 <title>Utleie · Strandkaien 34</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%226%22 fill=%22%231f3a4d%22/%3E%3Ctext x=%2216%22 y=%2222%22 font-size=%2214%22 font-family=%22sans-serif%22 font-weight=%22700%22 fill=%22white%22 text-anchor=%22middle%22%3ES34%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%226%22 fill=%22%23293b49%22/%3E%3Ctext x=%2216%22 y=%2222%22 font-size=%2214%22 font-family=%22sans-serif%22 font-weight=%22700%22 fill=%22white%22 text-anchor=%22middle%22%3ES34%3C/text%3E%3C/svg%3E">
 <style>
-:root{--navy:#1f3a4d;--accent:#2f7f9e;--ink:#1b2430;--muted:#5d6b7a;--line:#d5dbe2;--grid:#c9d0d8;--bg:#f2f4f6;--panel:#fff;
+:root{--navy:#293b49;--accent:#3f7d99;--ink:#1b2430;--muted:#5d6b7a;--line:#d5dbe2;--grid:#c9d0d8;--bg:#f2f4f6;--panel:#fff;
  --helg:#dddddd;--rod:#e8352b;--gronn:#25a244;--gul:#ffe14d;--fore:#ffb347;--bad:#c0392b}
 *{box-sizing:border-box}[hidden]{display:none!important}
 body{margin:0;font:14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
@@ -87,13 +87,44 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);border-c
 .hs-ny{background:var(--accent);color:#fff}.hs-besvart{background:#e7edf3;color:var(--navy)}.hs-booket{background:var(--gronn);color:#fff}.hs-avsluttet{background:#ddd;color:#555}
 .melding{white-space:pre-wrap;background:var(--bg);border-radius:8px;padding:10px 12px;font-size:14px}
 #hSvar{min-height:240px;font-family:inherit;line-height:1.45}
+header .merke{display:flex;align-items:flex-end;gap:8px;color:#fff;text-decoration:none;margin-right:6px}
+header .merke svg{height:30px;width:auto;display:block}header .merke span{font-size:12px;letter-spacing:.14em;text-transform:uppercase;opacity:.75;padding-bottom:3px}
+.hjem{display:grid;gap:14px}
+.helt{position:relative;overflow:hidden;background:var(--navy);color:#fff;border-radius:14px;padding:26px 28px;min-height:190px}
+.helt h1{font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:30px;margin:0 0 4px}
+.helt p{margin:0;opacity:.85;max-width:56%}.helt .dato::first-letter{text-transform:uppercase}.helt .dato{opacity:.7;font-size:13px;letter-spacing:.05em;margin-bottom:10px}
+.helt img{position:absolute;right:40px;bottom:-96px;height:290px;opacity:.95;pointer-events:none}.helt>*:not(img){position:relative;z-index:1}
+.helt .knapper{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap}
+.helt .knapper button{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:8px;padding:8px 13px;font:inherit;cursor:pointer}
+.helt .knapper button.hvit{background:#fff;color:var(--navy);font-weight:700}
+.kortrad{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.kort{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.kort h3{margin:0 0 10px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);display:flex;justify-content:space-between;align-items:center}
+.kort h3 a{font-size:12px;text-transform:none;letter-spacing:0;color:var(--accent);cursor:pointer}
+.neste{display:grid;grid-template-columns:52px 1fr auto;gap:12px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.neste:last-child{border:0}.neste:hover b{text-decoration:underline}
+.dag{border-radius:8px;text-align:center;background:var(--bg);padding:4px 0;line-height:1.1}.dag b{display:block;font-size:19px;font-family:Georgia,serif;font-weight:400}.dag small{font-size:11px;text-transform:uppercase;color:var(--muted)}
+.nedtelling{font-size:12px;font-weight:600;color:var(--navy);background:var(--bg);border-radius:10px;padding:2px 8px;white-space:nowrap}.nedtelling.snart{background:var(--navy);color:#fff}
+.neste .meta{font-size:12.5px;color:var(--muted)}.neste .meta .v{color:var(--bad);font-weight:600}
+.helg{display:grid;grid-template-columns:44px 1fr 1fr;gap:6px;align-items:center;margin-bottom:5px;font-size:12.5px}
+.helg .u{color:var(--muted);font-size:11px}.helg div.d{border-radius:6px;padding:5px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.helg .ledig{background:#e6f4ea;color:#1d6b33}.helg .opptatt{background:#f6dcda;color:#8c2a22}.helg .opptatt.foresporsel{background:#ffe8c7;color:#7a4b00}.helg .opptatt.intern{background:#fff4b8;color:#5c5000}
+.tall{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}.tall div{background:var(--bg);border-radius:10px;padding:10px 12px}
+.tall b{display:block;font-size:20px;font-family:Georgia,serif;font-weight:400}.tall small{color:var(--muted);font-size:12px}
+.stolper{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;align-items:end;height:90px}
+.stolper div{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;gap:2px}
+.stolper i{display:block;width:100%;border-radius:3px 3px 0 0;background:var(--navy)}.stolper i.f{background:#c9d3dc;width:60%}
+.stolper span{font-size:10px;color:var(--muted)}.stolpeinfo{display:flex;gap:12px;font-size:11px;color:var(--muted);margin-top:6px}
+.gjor{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line);cursor:pointer}.gjor:last-child{border:0}
+.gjor .n{min-width:24px;text-align:center;border-radius:11px;background:var(--bg);font-weight:700}.gjor .n.v{background:var(--bad);color:#fff}
+@media (max-width:700px){.fane{overflow-x:auto;max-width:100%}.fane button{white-space:nowrap}.helt img{height:190px;right:-30px;bottom:-70px;opacity:.3}.helt p{max-width:100%}.helt h1{font-size:24px}header .merke span{display:none}}
 .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;z-index:100}
 @media (max-width:700px){#sok{width:130px}.liste .r{grid-template-columns:80px 1fr;}.liste .r .x{display:none}header b{display:none}}
 </style>
 </head>
 <body>
 <header>
-  <b>Strandkaien 34 · Utleie</b>
+  <a href="/" class="merke" aria-label="Strandkaien 34 – hjem">{% include "utleie/ordmerke.svg" %}<span>Utleie</span></a>
   <div class="aar"><button id="forrige" aria-label="Forrige år">◀</button><span id="aarTxt"></span><button id="neste" aria-label="Neste år">▶</button></div>
   <button class="ny" id="nyKnapp">+ Ny booking</button>
   <span class="fyll"></span>
@@ -108,12 +139,23 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);border-c
     </ul></div>
 </header>
 <main>
-  <div class="oppf" id="oppf"></div>
   <div class="verktoy">
-    <div class="fane"><button id="visKal" class="på">Kalender</button><button id="visListe">Liste</button><button id="visHenv">Henvendelser <span id="henvAnt" class="teller" hidden></span></button></div>
-    <div class="forkl"><span><i style="background:var(--fore)"></i>Forespørsel</span><span><i style="background:var(--rod)"></i>Bekreftet</span><span><i style="background:var(--gronn)"></i>Fakturert</span><span><i style="background:var(--gul)"></i>Intern / blokkert</span><span><b style="color:var(--bad)">V</b> = vask ikke bestilt (neste 60 dager)</span></div>
+    <div class="fane"><button id="visHjem" class="på">Hjem</button><button id="visKal">Kalender</button><button id="visListe">Liste</button><button id="visHenv">Henvendelser <span id="henvAnt" class="teller" hidden></span></button></div>
+    <div class="forkl" id="forkl"><span><i style="background:var(--fore)"></i>Forespørsel</span><span><i style="background:var(--rod)"></i>Bekreftet</span><span><i style="background:var(--gronn)"></i>Fakturert</span><span><i style="background:var(--gul)"></i>Intern / blokkert</span><span><b style="color:var(--bad)">V</b> = vask ikke bestilt (neste 60 dager)</span></div>
     <div class="sum" id="sum"></div>
   </div>
+  <div class="hjem" id="hjem">
+    <div class="helt"><div class="dato" id="hjDato"></div><h1 id="hjHilsen"></h1><p id="hjTekst"></p>
+      <div class="knapper"><button class="hvit" id="hjNy">+ Ny booking</button><button id="hjHenv">Henvendelser</button><button id="hjKal">Kalender</button></div>
+      <img src="{% static 'utleie/bygg.png' %}" alt=""></div>
+    <div class="kortrad">
+      <div class="kort"><h3>Neste utleier <a id="hjAlle">Se alle</a></h3><div id="hjNeste"></div></div>
+      <div class="kort"><h3>Helgene fremover <span style="text-transform:none;letter-spacing:0;font-size:11px">fre · lør</span></h3><div id="hjHelger"></div></div>
+      <div class="kort"><h3>Å gjøre</h3><div id="hjGjor"></div></div>
+      <div class="kort"><h3 id="hjAarT">I år</h3><div id="hjAar"></div></div>
+    </div>
+  </div>
+  <div class="oppf" id="oppf" hidden></div>
   <div class="rull" id="kalWrap"><table class="kal" id="kal"></table></div>
   <div class="liste" id="liste" hidden></div>
   <div id="henv" hidden>
@@ -267,6 +309,7 @@ async function last() {
   data = await api(`/api/aar/${aar}/`);
   if (!data) return;
   tegnOppf(); tegnKal(); tegnListe(); tegnSum();
+  if (vis === "hjem") lastHjem();
 }
 
 function perDag() {
@@ -575,6 +618,44 @@ document.addEventListener("click", e => {
   if (e.target.closest("[data-henv]")) { e.preventDefault(); visFane("henv"); }
 });
 
+// ---------- Hjem ----------
+const UKEDAG = ["søn","man","tir","ons","tor","fre","lør"];
+async function lastHjem() {
+  const h = await api("/api/hjem/"); if (!h) return;
+  const i = parse(h.idag);
+  $("#hjDato").textContent = i.toLocaleDateString("nb-NO", {weekday: "long", day: "numeric", month: "long", year: "numeric"});
+  $("#hjHilsen").textContent = `${h.hilsen}, ${h.navn}`;
+  const n = h.kommende[0];
+  let t = n ? (n.dagerTil <= 0 ? `I dag: <b>${esc(n.tittel)}</b>.` : `Neste utleie er <b>${esc(n.tittel)}</b> ${n.dagerTil === 1 ? "i morgen" : UKEDAG[parse(n.dato).getDay()] + "dag " + fmt(n.dato)}.`) : "Ingen kommende utleier i kalenderen.";
+  if (h.henvendelser.antall) t += ` Du har <b>${h.henvendelser.antall} ${h.henvendelser.antall === 1 ? "ny henvendelse" : "nye henvendelser"}</b>.`;
+  $("#hjTekst").innerHTML = t;
+  $("#hjNeste").innerHTML = h.kommende.map(b => {
+    const d = parse(b.dato), vask = vaskManglerH(b, h.idag);
+    return `<div class="neste" data-id="${b.id}"><div class="dag"><small>${UKEDAG[d.getDay()]}</small><b>${d.getDate()}</b><small>${MND[d.getMonth()].slice(0,3)}</small></div>
+      <div><b>${esc(b.tittel)}</b><div class="meta">${b.type ? esc(b.type) + " · " : ""}${b.antall ? b.antall + " pers · " : ""}${b.pris ? "kr " + kr(b.pris) : "ingen pris"}${vask ? ' · <span class="v">vask ikke bestilt</span>' : b.vask === "bestilt" ? " · vask bestilt" : ""}${!b.info && ["bekreftet","fakturert"].includes(b.status) ? ' · <span class="v">S34-info ikke sendt</span>' : ""}</div></div>
+      <span class="nedtelling${b.dagerTil <= 7 ? " snart" : ""}" title="${Object.fromEntries(data ? data.statuser : [])[b.status] || ""}">${b.dagerTil <= 0 ? "i dag" : b.dagerTil === 1 ? "i morgen" : "om " + b.dagerTil + " dager"}</span></div>`;
+  }).join("") || "<p style='color:var(--muted)'>Ingen kommende utleier.</p>";
+  $("#hjHelger").innerHTML = h.helger.map(w => `<div class="helg"><span class="u">uke ${w.uke}</span>${w.dager.map(d => d.ledig
+    ? `<div class="d ledig" data-ny="${d.dato}" title="Ledig – klikk for ny booking">${parse(d.dato).getDate()}. ${MND[parse(d.dato).getMonth()].slice(0,3)} · ledig</div>`
+    : `<div class="d opptatt ${d.status}" data-id="${d.id}" title="${esc(d.tittel)}">${parse(d.dato).getDate()}. ${MND[parse(d.dato).getMonth()].slice(0,3)} · ${esc(d.tittel)}</div>`).join("")}</div>`).join("");
+  const o = h.oppfolging, rad = (tekst, n, v, mal) => `<div class="gjor" data-mal="${mal}"><span>${tekst}</span><span class="n${n && v ? " v" : ""}">${n}</span></div>`;
+  $("#hjGjor").innerHTML = rad("Nye henvendelser", h.henvendelser.antall, true, "henv") + rad("Skal faktureres", o.fakturer.length, true, "kal") +
+    rad("Vask ikke bestilt (3 uker)", o.vask.length, true, "kal") + rad("S34-info ikke sendt", o.info.length, true, "kal") +
+    rad("Forfalt, ikke betalt", o.ubetalt.length, true, "kal") + rad("Åpne forespørsler", o.foresporsler.length, false, "kal");
+  const a = h.aar, maks = Math.max(1, ...a.perMnd, ...a.fjor);
+  $("#hjAarT").textContent = `${a.aar}`;
+  $("#hjAar").innerHTML = `<div class="tall"><div><b>kr ${kr(a.sum)}</b><small>${a.antall} utleier i år</small></div><div><b>kr ${kr(a.hittil)}</b><small>gjennomført hittil</small></div>
+    <div><b>kr ${kr(a.fakturert)}</b><small>fakturert</small></div><div><b>kr ${kr(a.utestaende)}</b><small>utestående i Tripletex</small></div></div>
+    <div class="stolper">${a.perMnd.map((v, m) => `<div title="${a.mnd[m]}: kr ${kr(v)} (i fjor kr ${kr(a.fjor[m])})"><div style="display:flex;gap:2px;align-items:flex-end;width:100%;height:100%;justify-content:center"><i class="f" style="height:${a.fjor[m] / maks * 100}%"></i><i style="height:${v / maks * 100}%"></i></div><span>${a.mnd[m]}</span></div>`).join("")}</div>
+    <div class="stolpeinfo"><span><i style="display:inline-block;width:10px;height:10px;background:var(--navy);border-radius:2px"></i> ${a.aar}</span><span><i style="display:inline-block;width:10px;height:10px;background:#c9d3dc;border-radius:2px"></i> ${a.aar - 1}</span></div>`;
+}
+function vaskManglerH(b, idag) { return ["bekreftet","fakturert"].includes(b.status) && (b.vask === "ikke_bestilt" || b.vask === ""); }
+$("#hjNy").onclick = () => aapne(null);
+$("#hjHenv").onclick = () => visFane("henv");
+$("#hjKal").onclick = () => visFane("kal");
+$("#hjAlle").onclick = () => visFane("liste");
+document.addEventListener("click", e => { const g = e.target.closest("[data-mal]"); if (g) visFane(g.dataset.mal); });
+
 // ---------- klikk ----------
 document.addEventListener("click", e => {
   const id = e.target.closest("[data-id]"); if (id && !e.target.closest("dialog")) { aapne(+id.dataset.id); $("#sokres").hidden = true; return; }
@@ -588,14 +669,17 @@ $("#neste").onclick = () => { aar++; last(); };
 $("#menyKnapp").onclick = () => $("#meny").hidden = !$("#meny").hidden;
 function visFane(f) {
   vis = f;
-  $("#kalWrap").hidden = f !== "kal"; $("#liste").hidden = f !== "liste"; $("#henv").hidden = f !== "henv";
-  $("#visKal").classList.toggle("på", f === "kal"); $("#visListe").classList.toggle("på", f === "liste"); $("#visHenv").classList.toggle("på", f === "henv");
+  $("#hjem").hidden = f !== "hjem"; $("#kalWrap").hidden = f !== "kal"; $("#liste").hidden = f !== "liste"; $("#henv").hidden = f !== "henv";
+  $("#oppf").hidden = f === "hjem" || f === "henv"; $("#forkl").hidden = f === "hjem" || f === "henv"; $("#sum").hidden = f === "hjem" || f === "henv";
+  for (const [id, n] of [["#visHjem","hjem"],["#visKal","kal"],["#visListe","liste"],["#visHenv","henv"]]) $(id).classList.toggle("på", f === n);
   if (f === "henv") lastHenv();
+  if (f === "hjem") lastHjem();
 }
+$("#visHjem").onclick = () => visFane("hjem");
 $("#visKal").onclick = () => visFane("kal");
 $("#visListe").onclick = () => visFane("liste");
 $("#visHenv").onclick = () => visFane("henv");
-if (innerWidth < 700) $("#visListe").click();
+visFane("hjem");
 
 let sokT;
 $("#sok").addEventListener("input", e => {
