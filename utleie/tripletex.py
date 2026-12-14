@@ -204,3 +204,23 @@ def betalinger(faktura_ider, api=None):
         for f in v:
             ut[f["id"]] = f.get("amountOutstanding")
     return ut
+
+
+def utestaende(api=None):
+    """Sum og antall ubetalte fakturaer i Tripletex (alle, ikke bare de som er laget fra appen)."""
+    import datetime as _dt
+    api = api or Api()
+    sum_, antall, start = 0.0, 0, 0
+    til = (_dt.date.today() + _dt.timedelta(days=1)).isoformat()
+    while True:
+        v = api.get("/invoice", invoiceDateFrom="2000-01-01", invoiceDateTo=til, fields="id,amountOutstanding",
+                    **{"from": start, "count": 1000})["values"]
+        for f in v:
+            rest = float(f.get("amountOutstanding") or 0)
+            if rest > 0.5:
+                sum_ += rest
+                antall += 1
+        if len(v) < 1000:
+            break
+        start += 1000
+    return {"sum": round(sum_), "antall": antall}

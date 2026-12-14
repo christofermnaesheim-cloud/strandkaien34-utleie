@@ -319,6 +319,7 @@ def tt_fakturer(request):
         Hendelse.objects.create(booking=b, bruker=request.user, tekst=(
             f"Faktura {r['faktura_nr']} laget i Tripletex (produkt {produkt}, kr {r['belop']}, ikke sendt til kunden)"
             + (f"; status: {STATUS_NAVN[gammel].lower()} → fakturert" if gammel != Booking.FAKTURERT else ""))[:500])
+    cache.delete("tt_utestaende")
     return JsonResponse({"ok": True, **r})
 
 
@@ -338,6 +339,7 @@ def tt_betalinger(request):
             b.save(update_fields=["betalt_dato", "endret"])
             Hendelse.objects.create(booking=b, bruker=request.user, tekst=f"Faktura {b.faktura_nr} er betalt (sjekket mot Tripletex)")
             betalt.append(b.tittel)
+    cache.delete("tt_utestaende")
     return JsonResponse({"sjekket": len(qs), "betalt": betalt})
 
 
@@ -517,13 +519,23 @@ def hjem(request):
         fjor[b.dato.month - 1] += int(b.pris or 0)
     sum_ = lambda qs: int(sum(b.pris or 0 for b in qs))
     nye = Henvendelse.objects.filter(status=Henvendelse.NY)[:4]
+    utest = None
+    if tt.konfigurert():
+        utest = cache.get("tt_utestaende")
+        if utest is None:
+            try:
+                utest = tt.utestaende()
+                cache.set("tt_utestaende", utest, 600)  # 10 minutter
+            except tt.TripletexFeil:
+                utest = None
     return JsonResponse({
         "idag": idag.isoformat(), "hilsen": hilsen, "navn": request.user.first_name or request.user.get_username().capitalize(),
         "kommende": [{**_ut(b), "dagerTil": (b.dato - idag).days} for b in kommende],
         "helger": helger,
         "aar": {"aar": idag.year, "antall": aar_qs.count(), "sum": sum_(aar_qs),
                 "fakturert": sum_(aar_qs.filter(status=Booking.FAKTURERT)),
-                "utestaende": sum_(Booking.objects.filter(tripletex_faktura_id__isnull=False, betalt_dato__isnull=True)),
+                "utestaende": utest["sum"] if utest else sum_(Booking.objects.filter(tripletex_faktura_id__isnull=False, betalt_dato__isnull=True)),
+                "utestaendeAntall": utest["antall"] if utest else None, "utestaendeKilde": "tripletex" if utest else "appen",
                 "hittil": sum_(aar_qs.filter(dato__lte=idag)), "perMnd": per_mnd, "fjor": fjor, "mnd": MND_KORT},
         "henvendelser": {"antall": Henvendelse.objects.filter(status=Henvendelse.NY).count(),
                          "liste": [{"id": h.id, "navn": h.navn or h.epost, "fra": h.dato_fra.isoformat() if h.dato_fra else "",
