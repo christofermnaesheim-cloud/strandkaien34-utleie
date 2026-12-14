@@ -1,0 +1,11 @@
+# Hemmeligheter og persondata – skal aldri i repoet
+.env
+.env.*
+*.xlsx
+*.json
+!railway.json
+# Python / Django
+__pycache__/
+*.pyc
+staticfiles/
+db.sqlite3

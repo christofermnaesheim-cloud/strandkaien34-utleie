@@ -1,0 +1,8 @@
+{% extends "two_factor/_base.html" %}{% block title %}Bytt passord{% endblock %}
+{% block content %}<h1>Bytt passord</h1>
+<p>Minst 10 tegn, og ikke for likt brukernavnet eller et vanlig passord.</p>
+<form method="post">{% csrf_token %}
+<label for="id_old_password">Nåværende passord</label><input type="password" name="old_password" id="id_old_password" autocomplete="current-password" required>{{ form.old_password.errors }}
+<label for="id_new_password1">Nytt passord</label><input type="password" name="new_password1" id="id_new_password1" autocomplete="new-password" required>{{ form.new_password1.errors }}
+<label for="id_new_password2">Gjenta nytt passord</label><input type="password" name="new_password2" id="id_new_password2" autocomplete="new-password" required>{{ form.new_password2.errors }}
+<button type="submit">Lagre nytt passord</button></form>{% endblock %}

@@ -1,0 +1,33 @@
+{% load static %}<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#1f3a4d">
+<title>{% block title %}Logg inn{% endblock %} · Strandkaien 34</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%226%22 fill=%22%231f3a4d%22/%3E%3Ctext x=%2216%22 y=%2222%22 font-size=%2214%22 font-family=%22sans-serif%22 font-weight=%22700%22 fill=%22white%22 text-anchor=%22middle%22%3ES34%3C/text%3E%3C/svg%3E">
+<style>
+:root{--navy:#1f3a4d;--cyan:#2f7f9e;--ink:#14213d;--muted:#5b6b82;--line:#dbe3ee;--bg:#f3f6fa;--panel:#fff;--bad:#c0392b}
+@media (prefers-color-scheme:dark){:root{--ink:#e6edf6;--muted:#9fb0c6;--line:#2a3a52;--bg:#0e1726;--panel:#152238}}
+*{box-sizing:border-box}[hidden]{display:none!important}form p label,form th label{margin:0}form table{width:100%}form th{text-align:left;font-weight:600;padding:10px 0 4px;display:block}form td{display:block;padding:0 0 6px}body{margin:0;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:var(--navy);color:#fff;padding:20px}header .w{max-width:520px;margin:0 auto;display:flex;align-items:center;gap:14px}header img{height:38px}header b{font-size:18px}
+main{max-width:520px;margin:28px auto;padding:0 16px}.kort{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:24px}
+h1{font-size:24px;margin:0 0 8px}p{color:var(--muted)}label{display:block;font-weight:600;margin:14px 0 6px}
+input[type=text],input[type=password],input[type=email],input[type=tel],input[type=number],select{width:100%;font:inherit;font-size:16px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink)}
+input:focus,select:focus{outline:2px solid var(--cyan);border-color:var(--cyan)}
+.btn,button,input[type=submit]{display:inline-block;font:inherit;font-weight:600;padding:12px 18px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;text-decoration:none;min-height:44px;margin:14px 8px 0 0}
+.btn-primary,button[type=submit]:not(.btn-link):not(.btn-secondary){background:var(--navy);border-color:var(--navy);color:#fff}
+.btn-link{border:0;background:none;color:var(--cyan);padding-left:0}
+.errorlist,.alert-danger{color:var(--bad);padding-left:18px}.alert{padding:10px 14px;border-radius:10px;background:color-mix(in srgb,var(--cyan) 12%,transparent)}
+.helptext,small{color:var(--muted);font-size:13px}img.qr,img[alt="QR Code"]{background:#fff;padding:10px;border-radius:10px;max-width:100%}
+ul{padding-left:20px}table{border-collapse:collapse}td,th{padding:4px 8px}
+footer{max-width:520px;margin:0 auto 30px;padding:0 16px;font-size:13px;color:var(--muted)}
+</style>
+{% block extra_media %}{% endblock %}
+</head>
+<body>
+<header><div class="w"><b>Strandkaien 34 · Utleie</b></div></header>
+<main><div class="kort">{% block content_wrapper %}{% block content %}{% endblock %}{% endblock %}</div>
+{% if request.user.is_authenticated %}<p style="margin-top:16px"><a href="/">← Til oversikten</a></p>{% endif %}</main>
+<footer>Kun til internt bruk i Strandkaien 34 AS.</footer>
+</body>
+</html>

@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#1f3a4d">
+<title>Utleie · Strandkaien 34</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%226%22 fill=%22%231f3a4d%22/%3E%3Ctext x=%2216%22 y=%2222%22 font-size=%2214%22 font-family=%22sans-serif%22 font-weight=%22700%22 fill=%22white%22 text-anchor=%22middle%22%3ES34%3C/text%3E%3C/svg%3E">
+<style>
+:root{--navy:#1f3a4d;--accent:#2f7f9e;--ink:#1b2430;--muted:#5d6b7a;--line:#d5dbe2;--grid:#c9d0d8;--bg:#f2f4f6;--panel:#fff;
+ --helg:#dddddd;--rod:#e8352b;--gronn:#25a244;--gul:#ffe14d;--fore:#ffb347;--bad:#c0392b}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;font:14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:var(--navy);color:#fff;padding:10px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;position:sticky;top:0;z-index:20}
+header b{font-size:16px;margin-right:6px}
+.aar{display:flex;align-items:center;gap:4px}.aar span{font-size:18px;font-weight:700;min-width:52px;text-align:center}
+header button,header a.knapp{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:8px;padding:7px 11px;font:inherit;cursor:pointer;text-decoration:none}
+header button:hover,header a.knapp:hover{background:rgba(255,255,255,.22)}
+header .ny{background:#fff;color:var(--navy);font-weight:700;border-color:#fff}
+header .fyll{flex:1}
+#sok{border-radius:8px;border:0;padding:8px 10px;font:inherit;width:190px}
+.meny{position:relative}.meny ul{position:absolute;right:0;top:110%;background:var(--panel);color:var(--ink);list-style:none;margin:0;padding:6px;border-radius:10px;box-shadow:0 8px 30px rgba(0,0,0,.18);min-width:190px}
+.meny li a,.meny li button{display:block;width:100%;text-align:left;background:none;border:0;color:var(--ink);padding:8px 10px;border-radius:6px;font:inherit;cursor:pointer;text-decoration:none}
+.meny li a:hover,.meny li button:hover{background:var(--bg)}
+#sokres{position:absolute;top:100%;left:0;background:var(--panel);color:var(--ink);border-radius:10px;box-shadow:0 8px 30px rgba(0,0,0,.18);width:320px;max-height:360px;overflow:auto;z-index:30}
+#sokres div{padding:8px 12px;cursor:pointer;border-bottom:1px solid var(--line)}#sokres div:hover{background:var(--bg)}
+main{padding:12px 16px 40px}
+.oppf{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.oppf details{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:7px 12px;flex:1 1 220px;max-width:340px}
+.oppf summary{cursor:pointer;font-weight:600;list-style:none}.oppf summary::-webkit-details-marker{display:none}
+.oppf .n{display:inline-block;min-width:22px;text-align:center;border-radius:11px;padding:0 6px;margin-right:6px;color:#fff;background:var(--muted)}
+.oppf .n.v{background:var(--bad)}
+.oppf ul{margin:6px 0 2px;padding:0;list-style:none;max-height:118px;overflow:auto;font-size:13px}.oppf li{padding:3px 0;cursor:pointer}.oppf li:hover{text-decoration:underline}
+.verktoy{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:0 0 8px}
+.fane{display:flex;background:var(--panel);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.fane button{border:0;background:none;padding:6px 14px;font:inherit;cursor:pointer}.fane button.på{background:var(--navy);color:#fff}
+.forkl{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--muted)}.forkl i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:4px;border:1px solid rgba(0,0,0,.15)}
+.sum{margin-left:auto;font-size:13px;color:var(--muted)}.sum b{color:var(--ink)}
+.rull{overflow:auto;background:var(--panel);border:1px solid var(--grid);border-radius:6px;max-height:calc(100vh - 150px)}
+table.kal{border-collapse:collapse;table-layout:fixed;width:2808px}
+.kal th{position:sticky;top:0;background:#fff;z-index:2;font-weight:700;padding:6px 4px;border:1px solid var(--grid);text-align:left;white-space:nowrap}
+.kal td{border:1px solid var(--grid);height:24px;padding:0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12.5px}
+.kal col.d{width:40px}.kal col.t{width:168px}.kal col.u{width:26px}
+.kal td.d{color:#333;font-variant-numeric:tabular-nums;cursor:pointer}.kal td.u{color:var(--muted);font-size:11px;text-align:right}
+.kal td.t{cursor:pointer}.kal td.t:hover{outline:2px solid var(--accent);outline-offset:-2px}
+.kal .helg{background:var(--helg)}
+.kal td.idag{box-shadow:inset 0 0 0 2px var(--accent)}
+.kal td.bekreftet{background:var(--rod);color:#fff}.kal td.fakturert{background:var(--gronn);color:#fff}
+.kal td.intern{background:var(--gul);color:#222}.kal td.foresporsel{background:var(--fore);color:#222;background-image:repeating-linear-gradient(135deg,transparent 0 6px,rgba(255,255,255,.35) 6px 9px)}
+.kal td.hellig{color:#555;font-style:italic}
+.kal td .v{font-size:10px;font-weight:700;background:#fff;color:var(--bad);border-radius:3px;padding:0 3px;margin-left:4px}
+.kal td.forbi{opacity:.92}
+.kal tr.sumrad td{background:#f7f9fb;font-weight:600;font-size:12px;height:22px}
+.liste{background:var(--panel);border:1px solid var(--line);border-radius:10px}
+.liste .r{display:grid;grid-template-columns:110px 1fr 90px 110px;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line);cursor:pointer;align-items:center}
+.liste .r:hover{background:var(--bg)}.liste .mnd{padding:10px 14px 4px;font-weight:700;color:var(--muted);text-transform:capitalize}
+.merke{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;font-weight:600}
+.merke.bekreftet{background:var(--rod);color:#fff}.merke.fakturert{background:var(--gronn);color:#fff}.merke.intern{background:var(--gul)}.merke.foresporsel{background:var(--fore)}
+dialog{border:0;border-radius:14px;padding:0;width:min(720px,96vw);max-height:94vh;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+dialog::backdrop{background:rgba(15,25,35,.45)}
+.dhode{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--panel);z-index:1}
+.dhode h2{margin:0;font-size:18px;flex:1}
+.dkropp{padding:6px 18px 10px}
+fieldset{border:0;margin:0;padding:10px 0;border-bottom:1px solid var(--line)}legend{font-weight:700;padding:0;margin-bottom:6px;color:var(--navy)}
+.rad{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+label{display:block;font-size:12px;color:var(--muted);font-weight:600}
+input,select,textarea{width:100%;font:inherit;font-size:15px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);margin-top:3px}
+textarea{min-height:60px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);border-color:var(--accent)}
+.statusvalg{display:flex;gap:6px;flex-wrap:wrap}.statusvalg button{border:2px solid transparent;border-radius:8px;padding:7px 10px;font:inherit;font-weight:600;cursor:pointer;opacity:.55}
+.statusvalg button.på{opacity:1;border-color:var(--ink)}
+.sv-foresporsel{background:var(--fore)}.sv-bekreftet{background:var(--rod);color:#fff}.sv-fakturert{background:var(--gronn);color:#fff}.sv-intern{background:var(--gul)}.sv-kansellert{background:#bbb}
+.chk{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--ink);font-weight:500;margin-top:8px}.chk input{width:auto;margin:0}
+.dfot{display:flex;gap:8px;padding:12px 18px;border-top:1px solid var(--line);position:sticky;bottom:0;background:var(--panel)}
+.dfot .fyll{flex:1}
+.btn{font:inherit;font-weight:600;padding:9px 16px;border-radius:8px;border:1px solid var(--line);background:#fff;cursor:pointer}
+.btn.pri{background:var(--navy);color:#fff;border-color:var(--navy)}.btn.fare{color:var(--bad);border-color:#e7b4ae}
+.lukk{background:none;border:0;font-size:22px;cursor:pointer;color:var(--muted)}
+.logg{font-size:12.5px;color:var(--muted);max-height:150px;overflow:auto}.logg div{padding:3px 0;border-bottom:1px dashed var(--line)}
+.feil{color:var(--bad);font-weight:600;margin:8px 0 0}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;z-index:100}
+@media (max-width:700px){#sok{width:130px}.liste .r{grid-template-columns:80px 1fr;}.liste .r .x{display:none}header b{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <b>Strandkaien 34 · Utleie</b>
+  <div class="aar"><button id="forrige" aria-label="Forrige år">◀</button><span id="aarTxt"></span><button id="neste" aria-label="Neste år">▶</button></div>
+  <button class="ny" id="nyKnapp">+ Ny booking</button>
+  <span class="fyll"></span>
+  <div style="position:relative"><input id="sok" type="search" placeholder="Søk navn, e-post, tlf …" autocomplete="off"><div id="sokres" hidden></div></div>
+  <div class="meny"><button id="menyKnapp" aria-haspopup="true">☰</button>
+    <ul id="meny" hidden>
+      <li><button id="impKnapp">Importer Excel-kalender</button></li>
+      <li><a href="/admin/">Admin (brukere, alle data)</a></li>
+      <li><a href="/account/two_factor/">To-trinns innlogging</a></li>
+      <li><a href="/passord/">Bytt passord</a></li>
+      <li><form method="post" action="/logg-ut/">{% csrf_token %}<button type="submit">Logg ut</button></form></li>
+    </ul></div>
+</header>
+<main>
+  <div class="oppf" id="oppf"></div>
+  <div class="verktoy">
+    <div class="fane"><button id="visKal" class="på">Kalender</button><button id="visListe">Liste</button></div>
+    <div class="forkl"><span><i style="background:var(--fore)"></i>Forespørsel</span><span><i style="background:var(--rod)"></i>Bekreftet</span><span><i style="background:var(--gronn)"></i>Fakturert</span><span><i style="background:var(--gul)"></i>Intern / blokkert</span><span><b style="color:var(--bad)">V</b> = vask ikke bestilt (neste 60 dager)</span></div>
+    <div class="sum" id="sum"></div>
+  </div>
+  <div class="rull" id="kalWrap"><table class="kal" id="kal"></table></div>
+  <div class="liste" id="liste" hidden></div>
+</main>
+
+<dialog id="dlg">
+  <form id="skjema" method="dialog" novalidate>
+    <div class="dhode"><h2 id="dTittel">Ny booking</h2><button type="button" class="lukk" data-lukk aria-label="Lukk">×</button></div>
+    <div class="dkropp">
+      <fieldset><legend>Status</legend>
+        <div class="statusvalg" id="statusvalg"></div>
+      </fieldset>
+      <fieldset><legend>Leietaker</legend>
+        <div class="rad">
+          <div style="grid-column:1/-1"><label>Leietaker / firma *<input name="tittel" required></label></div>
+          <div><label>Kontaktperson<input name="kontaktperson"></label></div>
+          <div><label>E-post<input name="epost" type="email"></label></div>
+          <div><label>Telefon<input name="telefon" type="tel"></label></div>
+          <div><label>Org.nr.<input name="orgnr" inputmode="numeric"></label></div>
+        </div>
+      </fieldset>
+      <fieldset><legend>Arrangement</legend>
+        <div class="rad">
+          <div><label>Dato *<input name="dato" type="date" required></label></div>
+          <div><label>Til dato (flere dager)<input name="til" type="date"></label></div>
+          <div><label>Type<input name="type" list="typer"></label></div>
+          <div><label>Antall gjester<input name="antall" type="number" min="0"></label></div>
+          <div><label>Pris (kr)<input name="pris" inputmode="numeric" placeholder="10000"></label></div>
+        </div>
+        <label class="chk"><input type="checkbox" name="info"> S34-info (husregler) sendt til leietaker</label>
+      </fieldset>
+      <fieldset><legend>Utvask</legend>
+        <div class="rad">
+          <div><label>Status<select name="vask" id="vaskSel"></select></label></div>
+          <div><label>Vaskes dato<input name="vaskDato" type="date"></label></div>
+          <div><label>Bestilt dato<input name="vaskBestilt" type="date"></label></div>
+          <div><label>Kostnad (kr)<input name="vaskKost" inputmode="numeric"></label></div>
+          <div style="grid-column:1/-1"><label>Notat til vask<input name="vaskNotat" placeholder="F.eks. bestilt på e-post til vaskebyrået, ekstra gulvvask"></label></div>
+        </div>
+      </fieldset>
+      <fieldset><legend>Faktura</legend>
+        <div class="rad">
+          <div><label>Fakturert dato<input name="fakturert" type="date"></label></div>
+          <div><label>Fakturanr. (Tripletex)<input name="faktura"></label></div>
+        </div>
+      </fieldset>
+      <fieldset style="border:0"><legend>Notat</legend><textarea name="notat"></textarea></fieldset>
+      <div id="loggBoks" hidden><fieldset style="border:0"><legend>Logg</legend><div class="logg" id="logg"></div></fieldset></div>
+      <p class="feil" id="dFeil" hidden></p>
+    </div>
+    <div class="dfot"><button type="button" class="btn fare" id="slettKnapp" hidden>Slett</button><span class="fyll"></span>
+      <button type="button" class="btn" data-lukk>Avbryt</button><button type="submit" class="btn pri" id="lagreKnapp">Lagre</button></div>
+  </form>
+</dialog>
+<datalist id="typer"><option>Bursdag</option><option>Konfirmasjon</option><option>Dåp</option><option>Bryllup</option><option>Festmiddag</option><option>Julebord</option><option>Firmaarrangement</option><option>Møte</option><option>Minnesamvær</option><option>Annet</option></datalist>
+
+<dialog id="impDlg">
+  <form method="dialog" id="impSkjema">
+    <div class="dhode"><h2>Importer Excel-kalender</h2><button type="button" class="lukk" data-lukk aria-label="Lukk">×</button></div>
+    <div class="dkropp">
+      <p>Velg en av de gamle årskalenderne (.xlsx). Rød celle blir <b>bekreftet</b>, grønn blir <b>fakturert</b> og gul blir <b>intern</b>. Samme tekst flere dager på rad blir én booking. Datoer som allerede finnes med samme navn hoppes over, så det er trygt å importere samme fil flere ganger.</p>
+      <input type="file" name="fil" accept=".xlsx" required>
+      <div id="impRes" style="margin-top:12px"></div>
+    </div>
+    <div class="dfot"><span class="fyll"></span><button type="button" class="btn" data-lukk>Lukk</button><button type="submit" class="btn pri">Importer</button></div>
+  </form>
+</dialog>
+
+<script>
+(() => {
+const MND = ["januar","februar","mars","april","mai","juni","juli","august","september","oktober","november","desember"];
+const DAG = ["S","M","T","O","T","F","L"];
+let aar = {{ aar }}, data = null, valgtStatus = "bekreftet", aktiv = null, vis = "kal";
+const $ = s => document.querySelector(s);
+const kr = n => n == null ? "" : n.toLocaleString("nb-NO").replace(/\s/g, ".");
+const iso = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+const parse = s => { const [y,m,d] = s.split("-").map(Number); return new Date(y, m-1, d); };
+const fmt = s => s ? parse(s).toLocaleDateString("nb-NO", {day:"numeric", month:"short", year:"numeric"}) : "";
+const csrf = () => (document.cookie.match(/csrftoken=([^;]+)/) || [])[1] || "";
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function toast(t) { const e = document.createElement("div"); e.className = "toast"; e.textContent = t; document.body.append(e); setTimeout(() => e.remove(), 2600); }
+function ukenr(d) { const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())); const n = t.getUTCDay() || 7; t.setUTCDate(t.getUTCDate() + 4 - n); const y0 = new Date(Date.UTC(t.getUTCFullYear(),0,1)); return Math.ceil(((t - y0) / 864e5 + 1) / 7); }
+async function api(url, opt = {}) {
+  const r = await fetch(url, {credentials: "same-origin", ...opt, headers: {"X-CSRFToken": csrf(), ...(opt.headers||{})}});
+  if (r.status === 403 && !opt.body) { location.href = "/"; return; }
+  const j = await r.json().catch(() => ({feil: "Uventet svar fra serveren"}));
+  return {status: r.status, ...j};
+}
+
+async function last() {
+  $("#aarTxt").textContent = aar;
+  data = await api(`/api/aar/${aar}/`);
+  if (!data) return;
+  tegnOppf(); tegnKal(); tegnListe(); tegnSum();
+}
+
+function perDag() {
+  const m = {};
+  for (const b of data.bookinger) {
+    let d = parse(b.dato); const e = parse(b.til || b.dato);
+    while (d <= e) { const k = iso(d); (m[k] = m[k] || []).push(b); d.setDate(d.getDate() + 1); }
+  }
+  return m;
+}
+const om60 = () => { const d = parse(data.idag); d.setDate(d.getDate() + 60); return iso(d); };
+const vaskMangler = b => ["bekreftet","fakturert"].includes(b.status) && (b.til || b.dato) >= data.idag && b.dato <= om60() && (b.vask === "ikke_bestilt" || b.vask === "");
+const prio = {bekreftet: 0, fakturert: 0, foresporsel: 1, intern: 2};
+
+function tegnKal() {
+  const dager = perDag();
+  let h = "<colgroup>" + MND.map(() => '<col class="d"><col class="t"><col class="u">').join("") + "</colgroup><thead><tr>";
+  h += MND.map(m => `<th colspan="3">${m[0].toUpperCase() + m.slice(1)} ${aar}</th>`).join("") + "</tr></thead><tbody>";
+  for (let dag = 1; dag <= 31; dag++) {
+    h += "<tr>";
+    for (let m = 0; m < 12; m++) {
+      const d = new Date(aar, m, dag);
+      if (d.getMonth() !== m) { h += '<td></td><td></td><td></td>'; continue; }
+      const k = iso(d), wd = d.getDay(), hellig = data.helligdager[k], helg = wd === 0 || wd === 6 || hellig;
+      const bs = (dager[k] || []).slice().sort((a, b) => prio[a.status] - prio[b.status]);
+      const b = bs[0];
+      const idag = k === data.idag ? " idag" : "", forbi = k < data.idag ? " forbi" : "";
+      let tekst = "", kl = "t" + idag + forbi, tittel = "";
+      if (b) {
+        tekst = esc(b.tittel) + (b.pris ? ", " + kr(b.pris) + ",-" : "") + (vaskMangler(b) ? '<span class="v" title="Vask ikke bestilt">V</span>' : "");
+        if (bs.length > 1) tekst = `<b>${bs.length}×</b> ` + tekst;
+        kl += " " + b.status;
+        tittel = bs.map(x => `${x.tittel}${x.pris ? " – kr " + kr(x.pris) : ""}${x.type ? " (" + x.type + ")" : ""}`).join("\n");
+      } else if (hellig) { tekst = esc(hellig); kl += " helg hellig"; }
+      else if (helg) kl += " helg";
+      h += `<td class="d${helg ? " helg" : ""}" data-ny="${k}">${DAG[wd]} ${String(dag).padStart(2, " ")}</td>`;
+      h += `<td class="${kl}" ${b ? `data-id="${b.id}"` : `data-ny="${k}"`} title="${esc(tittel)}">${tekst}</td>`;
+      h += `<td class="u${helg ? " helg" : ""}">${wd === 1 ? ukenr(d) : ""}</td>`;
+    }
+    h += "</tr>";
+  }
+  // summer per måned
+  const sum = Array(12).fill(0), ant = Array(12).fill(0);
+  for (const b of data.bookinger) {
+    if (!["bekreftet","fakturert"].includes(b.status) || !b.dato.startsWith(aar)) continue;
+    const m = parse(b.dato).getMonth(); ant[m]++; sum[m] += b.pris || 0;
+  }
+  h += '<tr class="sumrad">' + MND.map((_, m) => `<td colspan="3">${ant[m]} utleie${ant[m] === 1 ? "" : "r"} · kr ${kr(sum[m])}</td>`).join("") + "</tr>";
+  $("#kal").innerHTML = h + "</tbody>";
+}
+
+function tegnSum() {
+  let s = 0, n = 0, f = 0, ff = 0;
+  for (const b of data.bookinger) {
+    if (!b.dato.startsWith(aar)) continue;
+    if (b.status === "bekreftet" || b.status === "fakturert") { n++; s += b.pris || 0; }
+    if (b.status === "fakturert") f += b.pris || 0;
+    if (b.status === "foresporsel") ff++;
+  }
+  $("#sum").innerHTML = `${aar}: <b>${n}</b> utleier · <b>kr ${kr(s)}</b> totalt · kr ${kr(f)} fakturert${ff ? ` · ${ff} åpne forespørsler` : ""}`;
+}
+
+function tegnOppf() {
+  const o = data.oppfolging;
+  const kort = (tittel, liste, varsel) => `<details${liste.length && varsel && innerWidth >= 700 ? " open" : ""}><summary><span class="n${liste.length && varsel ? " v" : ""}">${liste.length}</span>${tittel}</summary>
+    <ul>${liste.map(b => `<li data-id="${b.id}">${fmt(b.dato)} – ${esc(b.tittel)}${b.pris ? " · kr " + kr(b.pris) : ""}</li>`).join("") || "<li style='cursor:default;color:var(--muted)'>Ingenting nå 👍</li>"}</ul></details>`;
+  $("#oppf").innerHTML = kort("Skal faktureres", o.fakturer, true) + kort("Vask ikke bestilt (neste 3 uker)", o.vask, true) +
+    kort("Vask bestilt – bekreft utført", o.vaskUavklart, false) + kort("S34-info ikke sendt", o.info, true) + kort("Åpne forespørsler", o.foresporsler, false);
+}
+
+function tegnListe() {
+  const bs = data.bookinger.filter(b => b.dato.startsWith(aar)).sort((a, b) => a.dato.localeCompare(b.dato));
+  let h = "", sist = -1;
+  const navn = Object.fromEntries(data.statuser);
+  for (const b of bs) {
+    const m = parse(b.dato).getMonth();
+    if (m !== sist) { h += `<div class="mnd">${MND[m]}</div>`; sist = m; }
+    h += `<div class="r" data-id="${b.id}"><div>${fmt(b.dato)}${b.til ? " –<br>" + fmt(b.til) : ""}</div><div><b>${esc(b.tittel)}</b>${b.type ? " · " + esc(b.type) : ""}${b.antall ? " · " + b.antall + " pers" : ""}${vaskMangler(b) ? ' <span class="merke" style="background:#fde2df;color:var(--bad)">vask ikke bestilt</span>' : ""}</div>
+      <div class="x">${b.pris ? "kr " + kr(b.pris) : ""}</div><div class="x"><span class="merke ${b.status}">${navn[b.status]}</span></div></div>`;
+  }
+  $("#liste").innerHTML = h || "<p style='padding:14px'>Ingen bookinger dette året.</p>";
+}
+
+// ---------- skjema ----------
+const dlg = $("#dlg"), skj = $("#skjema");
+function settStatus(s) { valgtStatus = s; document.querySelectorAll("#statusvalg button").forEach(b => b.classList.toggle("på", b.dataset.s === s)); }
+function byggValg() {
+  $("#statusvalg").innerHTML = data.statuser.map(([k, n]) => `<button type="button" class="sv-${k}" data-s="${k}">${n}</button>`).join("");
+  $("#vaskSel").innerHTML = data.vask.map(([k, n]) => `<option value="${k}">${n}</option>`).join("");
+}
+async function aapne(id, nyDato) {
+  if (!$("#statusvalg").children.length) byggValg();
+  skj.reset(); $("#dFeil").hidden = true; aktiv = null;
+  if (id) {
+    const b = await api(`/api/booking/${id}/`); aktiv = b;
+    $("#dTittel").textContent = b.tittel;
+    for (const [k, v] of Object.entries(b)) { const el = skj.elements[k]; if (!el) continue; if (el.type === "checkbox") el.checked = !!v; else el.value = v ?? ""; }
+    settStatus(b.status);
+    $("#logg").innerHTML = b.logg.map(l => `<div>${l.tid}${l.bruker ? " · " + esc(l.bruker) : ""} – ${esc(l.tekst)}</div>`).join("");
+    $("#loggBoks").hidden = !b.logg.length; $("#slettKnapp").hidden = false;
+  } else {
+    $("#dTittel").textContent = "Ny booking"; skj.elements.dato.value = nyDato || data.idag;
+    skj.elements.vask.value = "ikke_bestilt"; settStatus("bekreftet");
+    $("#loggBoks").hidden = true; $("#slettKnapp").hidden = true;
+  }
+  dlg.showModal();
+  if (!id) skj.elements.tittel.focus();
+}
+$("#statusvalg").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return; settStatus(b.dataset.s);
+  if (b.dataset.s === "fakturert" && !skj.elements.fakturert.value) skj.elements.fakturert.value = data.idag;
+  if (b.dataset.s === "intern" && !aktiv) skj.elements.vask.value = "ikke_behov";
+});
+skj.elements.vask.addEventListener("change", e => {
+  if (e.target.value === "bestilt" && !skj.elements.vaskBestilt.value) skj.elements.vaskBestilt.value = data.idag;
+  if (e.target.value === "bestilt" && !skj.elements.vaskDato.value && skj.elements.dato.value) {
+    const d = parse(skj.elements.til.value || skj.elements.dato.value); d.setDate(d.getDate() + 1); skj.elements.vaskDato.value = iso(d);
+  }
+});
+async function lagre(tving) {
+  const f = skj.elements, d = {id: aktiv?.id, status: valgtStatus, tving: !!tving};
+  for (const k of ["tittel","kontaktperson","epost","telefon","orgnr","dato","til","type","antall","pris","notat","fakturert","faktura","vask","vaskDato","vaskBestilt","vaskKost","vaskNotat"]) d[k] = f[k].value;
+  d.info = f.info.checked;
+  if (!d.tittel || !d.dato) { $("#dFeil").textContent = "Fyll inn leietaker og dato."; $("#dFeil").hidden = false; return; }
+  const r = await api("/api/booking/lagre/", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(d)});
+  if (r.status === 409) {
+    if (confirm("Datoen er allerede opptatt:\n\n" + r.konflikt.join("\n") + "\n\nLagre likevel?")) return lagre(true);
+    return;
+  }
+  if (!r.ok) { $("#dFeil").textContent = r.feil || "Kunne ikke lagre"; $("#dFeil").hidden = false; return; }
+  dlg.close(); toast("Lagret"); last();
+}
+skj.addEventListener("submit", e => { e.preventDefault(); lagre(false); });
+$("#slettKnapp").addEventListener("click", async () => {
+  if (!aktiv || !confirm(`Slette «${aktiv.tittel}» ${fmt(aktiv.dato)}?\n\nTips: Velg heller «Kansellert» hvis du vil ta vare på historikken.`)) return;
+  await api("/api/booking/slett/", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({id: aktiv.id})});
+  dlg.close(); toast("Slettet"); last();
+});
+document.querySelectorAll("[data-lukk]").forEach(b => b.addEventListener("click", () => b.closest("dialog").close()));
+
+// ---------- klikk ----------
+document.addEventListener("click", e => {
+  const id = e.target.closest("[data-id]"); if (id && !e.target.closest("dialog")) { aapne(+id.dataset.id); $("#sokres").hidden = true; return; }
+  const ny = e.target.closest("[data-ny]"); if (ny) aapne(null, ny.dataset.ny);
+  if (!e.target.closest(".meny")) $("#meny").hidden = true;
+  if (!e.target.closest("#sok") && !e.target.closest("#sokres")) $("#sokres").hidden = true;
+});
+$("#nyKnapp").onclick = () => aapne(null);
+$("#forrige").onclick = () => { aar--; last(); };
+$("#neste").onclick = () => { aar++; last(); };
+$("#menyKnapp").onclick = () => $("#meny").hidden = !$("#meny").hidden;
+$("#visKal").onclick = () => { vis = "kal"; $("#kalWrap").hidden = false; $("#liste").hidden = true; $("#visKal").classList.add("på"); $("#visListe").classList.remove("på"); };
+$("#visListe").onclick = () => { vis = "liste"; $("#kalWrap").hidden = true; $("#liste").hidden = false; $("#visListe").classList.add("på"); $("#visKal").classList.remove("på"); };
+if (innerWidth < 700) $("#visListe").click();
+
+let sokT;
+$("#sok").addEventListener("input", e => {
+  clearTimeout(sokT); const q = e.target.value.trim();
+  sokT = setTimeout(async () => {
+    if (q.length < 2) { $("#sokres").hidden = true; return; }
+    const r = await api(`/api/sok/?q=${encodeURIComponent(q)}`);
+    $("#sokres").innerHTML = r.treff.map(t => `<div data-id="${t.id}">${fmt(t.dato)} – <b>${esc(t.tittel)}</b>${t.pris ? " · kr " + kr(t.pris) : ""}</div>`).join("") || "<div style='cursor:default'>Ingen treff</div>";
+    $("#sokres").hidden = false;
+  }, 250);
+});
+
+// ---------- import ----------
+$("#impKnapp").onclick = () => { $("#meny").hidden = true; $("#impRes").innerHTML = ""; $("#impDlg").showModal(); };
+$("#impSkjema").addEventListener("submit", async e => {
+  e.preventDefault(); const fd = new FormData(e.target);
+  $("#impRes").textContent = "Importerer …";
+  const r = await api("/api/importer/", {method: "POST", body: fd});
+  if (r.feil) { $("#impRes").innerHTML = `<p class="feil">${esc(r.feil)}</p>`; return; }
+  let h = `<p><b>${r.nye}</b> nye bookinger lagt inn, ${r.hoppet} fantes fra før.</p>`;
+  if (r.kontroller.length) h += `<p><b>Kontroller totalpris</b> (samme pris sto på flere dager i Excel – lagt inn én gang):</p><ul>${r.kontroller.map(x => `<li>${esc(x)}</li>`).join("")}</ul>`;
+  if (r.usikre.length) h += `<p><b>Uten farge</b> (lagt inn som forespørsel):</p><ul>${r.usikre.map(x => `<li>${esc(x)}</li>`).join("")}</ul>`;
+  $("#impRes").innerHTML = h; last();
+});
+
+last();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,76 @@
+"""Tabeller for utleie av selskapslokalet i 1. etasje på Strandkaien 34."""
+from django.conf import settings
+from django.db import models
+
+
+class Booking(models.Model):
+    FORESPORSEL, BEKREFTET, FAKTURERT, INTERN, KANSELLERT = "foresporsel", "bekreftet", "fakturert", "intern", "kansellert"
+    STATUSER = [
+        (FORESPORSEL, "Forespørsel / holdt av"),
+        (BEKREFTET, "Bekreftet"),
+        (FAKTURERT, "Fakturert"),
+        (INTERN, "Intern / blokkert"),
+        (KANSELLERT, "Kansellert"),
+    ]
+    VASK_IKKE_REG, VASK_IKKE_BESTILT, VASK_BESTILT, VASK_UTFORT, VASK_IKKE_BEHOV = "", "ikke_bestilt", "bestilt", "utfort", "ikke_behov"
+    VASK = [
+        (VASK_IKKE_REG, "Ikke registrert"),
+        (VASK_IKKE_BESTILT, "Ikke bestilt"),
+        (VASK_BESTILT, "Bestilt"),
+        (VASK_UTFORT, "Utført"),
+        (VASK_IKKE_BEHOV, "Ikke behov"),
+    ]
+
+    dato = models.DateField("Dato", db_index=True)
+    til_dato = models.DateField("Til dato", null=True, blank=True, help_text="Bare hvis leien går over flere dager")
+    tittel = models.CharField("Leietaker / firma", max_length=200)
+    kontaktperson = models.CharField(max_length=200, blank=True)
+    epost = models.EmailField("E-post", blank=True)
+    telefon = models.CharField(max_length=40, blank=True)
+    orgnr = models.CharField("Org.nr.", max_length=20, blank=True)
+    type_arrangement = models.CharField("Type arrangement", max_length=100, blank=True)
+    antall = models.PositiveIntegerField("Antall gjester", null=True, blank=True)
+    pris = models.DecimalField("Pris (kr)", max_digits=10, decimal_places=0, null=True, blank=True)
+    status = models.CharField(max_length=20, choices=STATUSER, default=FORESPORSEL, db_index=True)
+    notat = models.TextField(blank=True)
+
+    info_sendt = models.BooleanField("S34-info sendt", default=False)
+    fakturert_dato = models.DateField(null=True, blank=True)
+    faktura_nr = models.CharField("Fakturanr. (Tripletex)", max_length=40, blank=True)
+
+    vask_status = models.CharField("Utvask", max_length=20, choices=VASK, default=VASK_IKKE_BESTILT, blank=True)
+    vask_dato = models.DateField("Vaskes dato", null=True, blank=True)
+    vask_bestilt_dato = models.DateField("Vask bestilt dato", null=True, blank=True)
+    vask_kostnad = models.DecimalField("Vask kostnad (kr)", max_digits=10, decimal_places=0, null=True, blank=True)
+    vask_notat = models.CharField("Vask notat", max_length=300, blank=True)
+
+    kilde = models.CharField(max_length=20, default="manuell", editable=False)  # manuell | excel | skjema
+    opprettet = models.DateTimeField(auto_now_add=True)
+    endret = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["dato", "id"]
+        verbose_name = "booking"
+        verbose_name_plural = "bookinger"
+
+    def __str__(self):
+        return f"{self.dato:%d.%m.%Y} {self.tittel}"
+
+    @property
+    def slutt(self):
+        return self.til_dato if self.til_dato and self.til_dato > self.dato else self.dato
+
+
+class Hendelse(models.Model):
+    """Logg over hva som er gjort med en booking (opprettet, status endret, vask bestilt …)."""
+    booking = models.ForeignKey(Booking, on_delete=models.CASCADE, related_name="hendelser")
+    tid = models.DateTimeField(auto_now_add=True)
+    bruker = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL)
+    tekst = models.CharField(max_length=500)
+
+    class Meta:
+        ordering = ["-tid"]
+        verbose_name_plural = "hendelser"
+
+    def __str__(self):
+        return self.tekst
