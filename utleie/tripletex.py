@@ -98,8 +98,8 @@ def _pris_tekst(n):
 
 
 def _linjetekst(b):
-    d = f"{b.dato:%d.%m.%Y}" + (f"–{b.til_dato:%d.%m.%Y}" if b.til_dato and b.til_dato > b.dato else "")
-    t = f"Leie av selskapslokale, Strandkaien 34, {d}"
+    """Kort tekst – Tripletex setter produktnavnet («Leie Strandkaien 34, 1. etasje …») foran på fakturaen."""
+    t = f"{b.dato:%d.%m.%Y}" + (f"–{b.til_dato:%d.%m.%Y}" if b.til_dato and b.til_dato > b.dato else "")
     if b.type_arrangement:
         t += f" ({b.type_arrangement.lower()})"
     return t + ". Inkl. utvask."
