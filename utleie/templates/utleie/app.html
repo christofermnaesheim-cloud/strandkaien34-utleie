@@ -106,9 +106,9 @@ header .merke svg{height:30px;width:auto;display:block}header .merke span{font-s
 .dag{border-radius:8px;text-align:center;background:var(--bg);padding:4px 0;line-height:1.1}.dag b{display:block;font-size:19px;font-family:Georgia,serif;font-weight:400}.dag small{font-size:11px;text-transform:uppercase;color:var(--muted)}
 .nedtelling{font-size:12px;font-weight:600;color:var(--navy);background:var(--bg);border-radius:10px;padding:2px 8px;white-space:nowrap}.nedtelling.snart{background:var(--navy);color:#fff}
 .neste .meta{font-size:12.5px;color:var(--muted)}.neste .meta .v{color:var(--bad);font-weight:600}
-.helg{display:grid;grid-template-columns:44px 1fr 1fr;gap:6px;align-items:center;margin-bottom:5px;font-size:12.5px}
-.helg .u{color:var(--muted);font-size:11px}.helg div.d{border-radius:6px;padding:5px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
-.helg .ledig{background:#e6f4ea;color:#1d6b33}.helg .opptatt{background:#f6dcda;color:#8c2a22}.helg .opptatt.foresporsel{background:#ffe8c7;color:#7a4b00}.helg .opptatt.intern{background:#fff4b8;color:#5c5000}
+.hhelg{display:grid;grid-template-columns:44px 1fr 1fr;gap:6px;align-items:center;margin-bottom:5px;font-size:12.5px}
+.hhelg .u{color:var(--muted);font-size:11px}.hhelg div.hd{border-radius:6px;padding:5px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.hhelg .ledig{background:#e6f4ea;color:#1d6b33}.hhelg .opptatt{background:#f6dcda;color:#8c2a22}.hhelg .opptatt.foresporsel{background:#ffe8c7;color:#7a4b00}.hhelg .opptatt.intern{background:#fff4b8;color:#5c5000}
 .tall{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}.tall div{background:var(--bg);border-radius:10px;padding:10px 12px}
 .tall b{display:block;font-size:20px;font-family:Georgia,serif;font-weight:400}.tall small{color:var(--muted);font-size:12px}
 .stolper{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;align-items:end;height:90px}
@@ -635,9 +635,9 @@ async function lastHjem() {
       <div><b>${esc(b.tittel)}</b><div class="meta">${b.type ? esc(b.type) + " · " : ""}${b.antall ? b.antall + " pers · " : ""}${b.pris ? "kr " + kr(b.pris) : "ingen pris"}${vask ? ' · <span class="v">vask ikke bestilt</span>' : b.vask === "bestilt" ? " · vask bestilt" : ""}${!b.info && ["bekreftet","fakturert"].includes(b.status) ? ' · <span class="v">S34-info ikke sendt</span>' : ""}</div></div>
       <span class="nedtelling${b.dagerTil <= 7 ? " snart" : ""}" title="${Object.fromEntries(data ? data.statuser : [])[b.status] || ""}">${b.dagerTil <= 0 ? "i dag" : b.dagerTil === 1 ? "i morgen" : "om " + b.dagerTil + " dager"}</span></div>`;
   }).join("") || "<p style='color:var(--muted)'>Ingen kommende utleier.</p>";
-  $("#hjHelger").innerHTML = h.helger.map(w => `<div class="helg"><span class="u">uke ${w.uke}</span>${w.dager.map(d => d.ledig
-    ? `<div class="d ledig" data-ny="${d.dato}" title="Ledig – klikk for ny booking">${parse(d.dato).getDate()}. ${MND[parse(d.dato).getMonth()].slice(0,3)} · ledig</div>`
-    : `<div class="d opptatt ${d.status}" data-id="${d.id}" title="${esc(d.tittel)}">${parse(d.dato).getDate()}. ${MND[parse(d.dato).getMonth()].slice(0,3)} · ${esc(d.tittel)}</div>`).join("")}</div>`).join("");
+  $("#hjHelger").innerHTML = h.helger.map(w => `<div class="hhelg"><span class="u">uke ${w.uke}</span>${w.dager.map(d => d.ledig
+    ? `<div class="hd ledig" data-ny="${d.dato}" title="Ledig – klikk for ny booking">${parse(d.dato).getDate()}. ${MND[parse(d.dato).getMonth()].slice(0,3)} · ledig</div>`
+    : `<div class="hd opptatt ${d.status}" data-id="${d.id}" title="${esc(d.tittel)}">${parse(d.dato).getDate()}. ${MND[parse(d.dato).getMonth()].slice(0,3)} · ${esc(d.tittel)}</div>`).join("")}</div>`).join("");
   const o = h.oppfolging, rad = (tekst, n, v, mal) => `<div class="gjor" data-mal="${mal}"><span>${tekst}</span><span class="n${n && v ? " v" : ""}">${n}</span></div>`;
   $("#hjGjor").innerHTML = rad("Nye henvendelser", h.henvendelser.antall, true, "henv") + rad("Skal faktureres", o.fakturer.length, true, "kal") +
     rad("Vask ikke bestilt (3 uker)", o.vask.length, true, "kal") + rad("S34-info ikke sendt", o.info.length, true, "kal") +
