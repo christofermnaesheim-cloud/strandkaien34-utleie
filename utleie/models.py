@@ -79,3 +79,32 @@ class Hendelse(models.Model):
 
     def __str__(self):
         return self.tekst
+
+
+class Henvendelse(models.Model):
+    """Forespørsel fra kontaktskjemaet på nettsiden, eller limt inn fra e-post."""
+    NY, BESVART, BOOKET, AVSLUTTET = "ny", "besvart", "booket", "avsluttet"
+    STATUSER = [(NY, "Ny"), (BESVART, "Besvart"), (BOOKET, "Booket"), (AVSLUTTET, "Avsluttet")]
+
+    mottatt = models.DateTimeField(auto_now_add=True, db_index=True)
+    kilde = models.CharField(max_length=20, default="skjema")  # skjema | e-post
+    navn = models.CharField(max_length=200, blank=True)
+    epost = models.EmailField(blank=True)
+    telefon = models.CharField(max_length=40, blank=True)
+    type_arrangement = models.CharField(max_length=100, blank=True)
+    antall = models.PositiveIntegerField(null=True, blank=True)
+    dato_fra = models.DateField(null=True, blank=True)
+    dato_til = models.DateField(null=True, blank=True)
+    melding = models.TextField(blank=True)
+    status = models.CharField(max_length=20, choices=STATUSER, default=NY, db_index=True)
+    svar = models.TextField("Svarutkast", blank=True)
+    booking = models.ForeignKey(Booking, null=True, blank=True, on_delete=models.SET_NULL, related_name="henvendelser")
+    besvart = models.DateTimeField(null=True, blank=True)
+    raa = models.JSONField(default=dict, blank=True, editable=False)
+
+    class Meta:
+        ordering = ["-mottatt"]
+        verbose_name_plural = "henvendelser"
+
+    def __str__(self):
+        return f"{self.mottatt:%d.%m.%Y} {self.navn}"

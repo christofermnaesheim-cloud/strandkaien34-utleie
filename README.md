@@ -17,9 +17,13 @@ Django + PostgreSQL, hostet på Railway (samme oppsett som Boat Adventure Drift)
 - **Liste-visning** (standard på mobil) og **søk** på navn, e-post, telefon og notat.
 - **Import av gamle Excel-kalendere** (meny → Importer Excel-kalender). Trygt å kjøre flere ganger.
 
-## Kommer senere
-- **Trinn 2**: kontaktskjemaet på nettsiden sender henvendelser rett inn i appen, ledighet sjekkes automatisk
-  og appen lager et svarutkast som godkjennes før det sendes. S34-info sendes automatisk ved bekreftelse.
+## Henvendelser (trinn 2)
+- Fanen **Henvendelser**: skjemaet på nettsiden (WPForms) sender hver innsending til `POST /api/skjema/`
+  med nøkkelen `SKJEMA_NOKKEL` (header `X-S34-Nokkel`). Andre e-poster limes inn med **+ Lim inn e-post**.
+- Hver henvendelse viser om datoen er ledig, nærmeste ledige datoer og et **svarutkast** i Christoférs stil
+  (pris, utvask, ingen stengetid, sitteplass over `MAKS_SITTENDE`). **Åpne i e-post** åpner svaret i Outlook.
+- **Hold av dato** / **Bekreft booking** lager bookingen direkte fra henvendelsen.
+- Dobbel innsending (samme e-post og dato innen 7 dager) blir ikke lagt inn to ganger.
 
 ## Tripletex (trinn 3)
 - **Fakturer i Tripletex …** i bookingen: viser først kunde, produkt, beløp med mva og fakturatekst. Etter bekreftelse
@@ -44,6 +48,8 @@ Django + PostgreSQL, hostet på Railway (samme oppsett som Boat Adventure Drift)
 | `SECRET_KEY` | Lang tilfeldig streng |
 | `DATABASE_URL` | `${{Postgres.DATABASE_URL}}` (referanse til databasen) |
 | `ADMIN_BRUKER`, `ADMIN_EPOST`, `ADMIN_PASSORD` | Første bruker (brukes bare når det ikke finnes brukere) |
+| `SKJEMA_NOKKEL` | Hemmelig nøkkel som nettsiden sender med henvendelser |
+| `STANDARD_PRIS`, `MAKS_SITTENDE` | Valgfritt. Pris i svarutkast (10000) og antall før spørsmål om sitteplass (40) |
 | `TRIPLETEX_TOKEN` | API-nøkkel fra Tripletex (Selskap → Ansatte → deg → API-tilgang) |
 | `TRIPLETEX_PRODUKT_BEDRIFT`, `TRIPLETEX_PRODUKT_PRIVAT`, `TRIPLETEX_FORFALL_DAGER` | Valgfritt. Standard 3601, 3600 og 14 |
 | `ALLOWED_HOSTS`, `CSRF_TRUSTED_ORIGINS` | Bare ved eget domene, f.eks. `utleie.strandkaien34.no` / `https://utleie.strandkaien34.no` |

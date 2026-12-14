@@ -18,3 +18,13 @@ class BookingAdmin(admin.ModelAdmin):
     date_hierarchy = "dato"
     readonly_fields = ("tripletex_kunde_id", "tripletex_ordre_id", "tripletex_faktura_id", "kilde")
     inlines = [HendelseInline]
+
+
+from .models import Henvendelse  # noqa: E402
+
+
+@admin.register(Henvendelse)
+class HenvendelseAdmin(admin.ModelAdmin):
+    list_display = ("mottatt", "navn", "type_arrangement", "antall", "dato_fra", "status", "kilde")
+    list_filter = ("status", "kilde")
+    search_fields = ("navn", "epost", "telefon", "melding")

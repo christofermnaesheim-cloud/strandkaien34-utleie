@@ -14,12 +14,14 @@ from django.http import HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.cache import never_cache
+from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST
 
 from . import importer as imp
 from . import tripletex as tt
 from .helligdager import helligdager
-from .models import Booking, Hendelse
+from . import henvendelser as hv
+from .models import Booking, Hendelse, Henvendelse
 
 STATUS_NAVN = dict(Booking.STATUSER)
 VASK_NAVN = dict(Booking.VASK)
@@ -80,6 +82,7 @@ def _oppfolging(idag):
     return {
         "fakturer": kort(fakturer), "vask": kort(vask), "vaskUavklart": kort(vask_uavklart),
         "info": kort(info), "foresporsler": kort(forespor), "ubetalt": kort(ubetalt),
+        "nyeHenvendelser": Henvendelse.objects.filter(status=Henvendelse.NY).count(),
     }
 
 
@@ -336,3 +339,141 @@ def tt_betalinger(request):
             Hendelse.objects.create(booking=b, bruker=request.user, tekst=f"Faktura {b.faktura_nr} er betalt (sjekket mot Tripletex)")
             betalt.append(b.tittel)
     return JsonResponse({"sjekket": len(qs), "betalt": betalt})
+
+
+# ---------------------------------------------------------------- Henvendelser
+import hmac  # noqa: E402
+import os  # noqa: E402
+
+
+def _h_ut(h, full=False):
+    d = {"id": h.id, "mottatt": timezone.localtime(h.mottatt).strftime("%d.%m.%Y %H:%M"), "kilde": h.kilde, "navn": h.navn,
+         "epost": h.epost, "telefon": h.telefon, "type": h.type_arrangement, "antall": h.antall,
+         "fra": h.dato_fra.isoformat() if h.dato_fra else "", "til": h.dato_til.isoformat() if h.dato_til else "",
+         "status": h.status, "booking": h.booking_id}
+    if full:
+        led = hv.ledighet(h)
+        d.update({"melding": h.melding, "ledighet": led, "svar": h.svar or hv.svarutkast(h, led), "emne": hv.emne(h)})
+    else:
+        d["ledig"] = hv.ledighet(h)["status"]
+    return d
+
+
+def _lagre_henvendelse(r, kilde, raa):
+    # Samme kunde og dato nylig? Da er det en dobbel innsending eller samme e-post limt inn to ganger.
+    if r["epost"] or r["telefon"]:
+        like = Henvendelse.objects.filter(mottatt__gte=timezone.now() - datetime.timedelta(days=7), dato_fra=r["dato_fra"])
+        like = like.filter(epost=r["epost"]) if r["epost"] else like.filter(telefon=r["telefon"])
+        if (h := like.first()):
+            return h
+    h = Henvendelse(kilde=kilde, navn=r["navn"], epost=r["epost"], telefon=r["telefon"], type_arrangement=r["type"],
+                    antall=r["antall"], dato_fra=r["dato_fra"], dato_til=r["dato_til"], melding=r["melding"], raa=raa)
+    h.save()
+    return h
+
+
+@csrf_exempt
+@require_POST
+def skjema_inn(request):
+    """Mottak fra kontaktskjemaet på nettsiden. Krever nøkkelen SKJEMA_NOKKEL (header X-S34-Nokkel eller ?nokkel=)."""
+    riktig = os.environ.get("SKJEMA_NOKKEL", "")
+    gitt = request.headers.get("X-S34-Nokkel") or request.GET.get("nokkel") or request.POST.get("nokkel") or ""
+    if not riktig or not hmac.compare_digest(riktig, gitt):
+        return JsonResponse({"feil": "ugyldig nøkkel"}, status=403)
+    ip = request.META.get("HTTP_X_FORWARDED_FOR", request.META.get("REMOTE_ADDR", "")).split(",")[0].strip()
+    k = f"skjema:{ip}"
+    if cache.get(k, 0) >= 30:  # maks 30 per time per IP
+        return JsonResponse({"feil": "for mange"}, status=429)
+    cache.set(k, cache.get(k, 0) + 1, 3600)
+    if "json" in (request.content_type or ""):
+        try:
+            data = json.loads(request.body or "{}")
+        except json.JSONDecodeError:
+            return JsonResponse({"feil": "ugyldig JSON"}, status=400)
+    else:
+        data = {k2: request.POST.get(k2) for k2 in request.POST}
+    r = hv.tolk_felt(hv.par_fra_data(data))
+    if not (r["navn"] or r["epost"] or r["telefon"]):
+        return JsonResponse({"feil": "fant ikke navn, e-post eller telefon i skjemaet"}, status=400)
+    data.pop("nokkel", None)
+    h = _lagre_henvendelse(r, "skjema", data)
+    return JsonResponse({"ok": True, "id": h.id})
+
+
+@beskyttet(api=True)
+def henvendelser(request):
+    vis = request.GET.get("vis", "aapne")
+    qs = Henvendelse.objects.all()
+    if vis == "aapne":
+        qs = qs.filter(status__in=[Henvendelse.NY, Henvendelse.BESVART])
+    return JsonResponse({"liste": [_h_ut(h) for h in qs[:200]], "statuser": Henvendelse.STATUSER})
+
+
+@beskyttet(api=True)
+def henvendelse(request, hid):
+    return JsonResponse(_h_ut(get_object_or_404(Henvendelse, pk=hid), full=True))
+
+
+@beskyttet(api=True)
+@require_POST
+def henvendelse_lim_inn(request):
+    tekst = json.loads(request.body or "{}").get("tekst", "")
+    r = hv.tolk_felt(hv.par_fra_tekst(tekst))
+    if not (r["navn"] or r["epost"] or r["telefon"]):
+        return JsonResponse({"feil": "Fant ikke navn, e-post eller telefon i teksten. Lim inn hele e-posten."}, status=400)
+    h = _lagre_henvendelse(r, "e-post", {"tekst": tekst[:10000]})
+    return JsonResponse({"ok": True, "id": h.id})
+
+
+@beskyttet(api=True)
+@require_POST
+def henvendelse_oppdater(request):
+    d = json.loads(request.body or "{}")
+    h = get_object_or_404(Henvendelse, pk=d.get("id"))
+    for jn, mf in [("navn", "navn"), ("epost", "epost"), ("telefon", "telefon"), ("type", "type_arrangement"), ("svar", "svar")]:
+        if jn in d:
+            setattr(h, mf, str(d[jn] or "").strip())
+    if "antall" in d:
+        h.antall = int(d["antall"]) if str(d["antall"] or "").isdigit() else None
+    for jn, mf in [("fra", "dato_fra"), ("til", "dato_til")]:
+        if jn in d:
+            setattr(h, mf, _dato(d[jn]))
+    if d.get("nyttUtkast"):
+        h.svar = ""
+    if d.get("status") in dict(Henvendelse.STATUSER):
+        h.status = d["status"]
+        if h.status == Henvendelse.BESVART and not h.besvart:
+            h.besvart = timezone.now()
+    h.save()
+    return JsonResponse(_h_ut(h, full=True))
+
+
+@beskyttet(api=True)
+@require_POST
+def henvendelse_til_booking(request):
+    """Lager booking fra henvendelsen (forespørsel/holdt av eller bekreftet) og kobler dem sammen."""
+    d = json.loads(request.body or "{}")
+    h = get_object_or_404(Henvendelse, pk=d.get("id"))
+    status = d.get("status") if d.get("status") in (Booking.FORESPORSEL, Booking.BEKREFTET) else Booking.FORESPORSEL
+    if not h.dato_fra:
+        return JsonResponse({"feil": "Henvendelsen mangler dato"}, status=400)
+    with transaction.atomic():
+        b = h.booking
+        if b:
+            gammel = b.status
+            b.status = status
+            b.save()
+            if gammel != status:
+                Hendelse.objects.create(booking=b, bruker=request.user, tekst=f"Status: {STATUS_NAVN[gammel].lower()} → {STATUS_NAVN[status].lower()} (fra henvendelse)")
+        else:
+            b = Booking.objects.create(
+                dato=h.dato_fra, til_dato=h.dato_til if h.dato_til and h.dato_til != h.dato_fra else None, tittel=h.navn or h.epost,
+                kontaktperson="", epost=h.epost, telefon=h.telefon, type_arrangement=h.type_arrangement, antall=h.antall,
+                pris=hv.STANDARD_PRIS, status=status, kilde="skjema" if h.kilde == "skjema" else "e-post",
+                notat=(f"Melding: {h.melding}" if h.melding else "")[:2000])
+            Hendelse.objects.create(booking=b, bruker=request.user, tekst=f"Opprettet fra henvendelse mottatt {timezone.localtime(h.mottatt):%d.%m.%Y %H:%M} ({STATUS_NAVN[status].lower()})")
+            h.booking = b
+        if status == Booking.BEKREFTET:
+            h.status = Henvendelse.BOOKET
+        h.save()
+    return JsonResponse({"ok": True, "booking": b.id})

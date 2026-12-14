@@ -80,6 +80,13 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);border-c
 .brreg{position:absolute;left:0;right:0;top:100%;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.15);z-index:5;max-height:300px;overflow:auto}
 .brreg div{padding:8px 12px;cursor:pointer;border-bottom:1px solid var(--line)}.brreg div:hover,.brreg div.akt{background:var(--bg)}
 .brreg small{color:var(--muted)}.brreg .kilde{font-size:11px;color:var(--muted);cursor:default;background:#fafbfc}
+.teller{display:inline-block;min-width:18px;padding:0 5px;border-radius:9px;background:var(--bad);color:#fff;font-size:11px;font-weight:700;margin-left:4px}
+.liste .r.h{grid-template-columns:120px 1fr 130px 110px}
+.chip{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;font-weight:600}
+.chip.ledig{background:#dff3e4;color:#1d7a36}.chip.opptatt{background:#fde2df;color:var(--bad)}.chip.ukjent{background:#eee;color:#555}
+.hs-ny{background:var(--accent);color:#fff}.hs-besvart{background:#e7edf3;color:var(--navy)}.hs-booket{background:var(--gronn);color:#fff}.hs-avsluttet{background:#ddd;color:#555}
+.melding{white-space:pre-wrap;background:var(--bg);border-radius:8px;padding:10px 12px;font-size:14px}
+#hSvar{min-height:240px;font-family:inherit;line-height:1.45}
 .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;z-index:100}
 @media (max-width:700px){#sok{width:130px}.liste .r{grid-template-columns:80px 1fr;}.liste .r .x{display:none}header b{display:none}}
 </style>
@@ -103,12 +110,20 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);border-c
 <main>
   <div class="oppf" id="oppf"></div>
   <div class="verktoy">
-    <div class="fane"><button id="visKal" class="på">Kalender</button><button id="visListe">Liste</button></div>
+    <div class="fane"><button id="visKal" class="på">Kalender</button><button id="visListe">Liste</button><button id="visHenv">Henvendelser <span id="henvAnt" class="teller" hidden></span></button></div>
     <div class="forkl"><span><i style="background:var(--fore)"></i>Forespørsel</span><span><i style="background:var(--rod)"></i>Bekreftet</span><span><i style="background:var(--gronn)"></i>Fakturert</span><span><i style="background:var(--gul)"></i>Intern / blokkert</span><span><b style="color:var(--bad)">V</b> = vask ikke bestilt (neste 60 dager)</span></div>
     <div class="sum" id="sum"></div>
   </div>
   <div class="rull" id="kalWrap"><table class="kal" id="kal"></table></div>
   <div class="liste" id="liste" hidden></div>
+  <div id="henv" hidden>
+    <div style="display:flex;gap:8px;align-items:center;margin:0 0 10px;flex-wrap:wrap">
+      <button class="btn pri" id="limInnKnapp">+ Lim inn e-post</button>
+      <select id="henvVis" style="width:auto;margin:0"><option value="aapne">Nye og besvarte</option><option value="alle">Alle</option></select>
+      <small style="color:var(--muted)">Henvendelser fra kontaktskjemaet kommer inn her automatisk. Andre e-poster kan du lime inn.</small>
+    </div>
+    <div class="liste" id="henvListe"></div>
+  </div>
 </main>
 
 <dialog id="dlg">
@@ -164,6 +179,47 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);border-c
   </form>
 </dialog>
 <datalist id="typer"><option>Bursdag</option><option>Konfirmasjon</option><option>Dåp</option><option>Bryllup</option><option>Festmiddag</option><option>Julebord</option><option>Firmaarrangement</option><option>Møte</option><option>Minnesamvær</option><option>Annet</option></datalist>
+
+<dialog id="hDlg">
+  <form method="dialog" id="hSkjema">
+    <div class="dhode"><h2 id="hTittel">Henvendelse</h2><span id="hStatus" class="chip"></span><button type="button" class="lukk" data-lukk aria-label="Lukk">×</button></div>
+    <div class="dkropp">
+      <fieldset><legend>Fra kunden <small id="hMottatt" style="font-weight:400;color:var(--muted)"></small></legend>
+        <div class="rad">
+          <div><label>Navn / firma<input name="navn"></label></div>
+          <div><label>E-post<input name="epost" type="email"></label></div>
+          <div><label>Telefon<input name="telefon"></label></div>
+          <div><label>Type<input name="type" list="typer"></label></div>
+          <div><label>Antall<input name="antall" type="number" min="0"></label></div>
+          <div><label>Ønsket dato<input name="fra" type="date"></label></div>
+          <div><label>Til<input name="til" type="date"></label></div>
+        </div>
+        <div id="hMelding" class="melding" style="margin-top:10px" hidden></div>
+      </fieldset>
+      <fieldset><legend>Kalenderen</legend><div id="hLed"></div></fieldset>
+      <fieldset style="border:0"><legend>Svarutkast</legend>
+        <textarea id="hSvar"></textarea>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+          <button type="button" class="btn pri" id="hMail">Åpne i e-post</button>
+          <button type="button" class="btn" id="hKopier">Kopier svar</button>
+          <button type="button" class="btn" id="hNytt">Lag nytt utkast</button>
+        </div>
+        <small style="color:var(--muted)">Utkastet tar hensyn til ledighet, antall og pris. Endre fritt før du sender – du sender selv fra Outlook.</small>
+      </fieldset>
+    </div>
+    <div class="dfot"><button type="button" class="btn" id="hAvslutt">Avslutt</button><span class="fyll"></span>
+      <button type="button" class="btn" id="hHold">Hold av dato</button><button type="button" class="btn pri" id="hBook">Bekreft booking</button></div>
+  </form>
+</dialog>
+
+<dialog id="limDlg">
+  <form method="dialog" id="limSkjema">
+    <div class="dhode"><h2>Lim inn e-post</h2><button type="button" class="lukk" data-lukk aria-label="Lukk">×</button></div>
+    <div class="dkropp"><p>Kopier hele e-posten fra Outlook (Ctrl+A, Ctrl+C) og lim den inn her. Skjema-e-poster tolkes automatisk; for vanlige e-poster hentes e-postadressen, og du fyller inn resten.</p>
+      <textarea id="limTekst" style="min-height:260px"></textarea><p class="feil" id="limFeil" hidden></p></div>
+    <div class="dfot"><span class="fyll"></span><button type="button" class="btn" data-lukk>Avbryt</button><button type="submit" class="btn pri">Legg inn</button></div>
+  </form>
+</dialog>
 
 <dialog id="ttDlg">
   <form method="dialog" id="ttSkjema">
@@ -277,7 +333,9 @@ function tegnOppf() {
   const o = data.oppfolging;
   const kort = (tittel, liste, varsel) => `<details${liste.length && varsel && innerWidth >= 700 ? " open" : ""}><summary><span class="n${liste.length && varsel ? " v" : ""}">${liste.length}</span>${tittel}</summary>
     <ul>${liste.map(b => `<li data-id="${b.id}">${fmt(b.dato)} – ${esc(b.tittel)}${b.pris ? " · kr " + kr(b.pris) : ""}</li>`).join("") || "<li style='cursor:default;color:var(--muted)'>Ingenting nå 👍</li>"}</ul></details>`;
-  $("#oppf").innerHTML = kort("Skal faktureres", o.fakturer, true) + kort("Vask ikke bestilt (neste 3 uker)", o.vask, true) +
+  const nh = o.nyeHenvendelser || 0;
+  $("#henvAnt").textContent = nh; $("#henvAnt").hidden = !nh;
+  $("#oppf").innerHTML = (nh ? `<details><summary data-henv="1"><span class="n v">${nh}</span>Nye henvendelser</summary></details>` : "") + kort("Skal faktureres", o.fakturer, true) + kort("Vask ikke bestilt (neste 3 uker)", o.vask, true) +
     kort("Vask bestilt – bekreft utført", o.vaskUavklart, false) + kort("S34-info ikke sendt", o.info, true) + kort("Åpne forespørsler", o.foresporsler, false) +
     (data.tripletex ? kort(`Forfalt, ikke betalt <button type="button" class="btn" id="sjekkBet" style="padding:2px 8px;font-size:12px;margin-left:6px">Sjekk Tripletex</button>`, o.ubetalt, true) : "");
 }
@@ -446,6 +504,77 @@ document.addEventListener("click", async e => {
   toast(r.betalt.length ? `${r.betalt.length} betalt: ${r.betalt.join(", ")}` : `Sjekket ${r.sjekket} fakturaer – ingen nye betalinger`); last();
 }, true);
 
+// ---------- Henvendelser ----------
+let aktivH = null;
+const HS = {ny: "Ny", besvart: "Besvart", booket: "Booket", avsluttet: "Avsluttet"};
+const LED = {ledig: "Ledig", opptatt: "Opptatt", ukjent: "Ingen dato"};
+async function lastHenv() {
+  const r = await api(`/api/henvendelser/?vis=${$("#henvVis").value}`);
+  $("#henvListe").innerHTML = r.liste.map(h => `<div class="r h" data-hid="${h.id}"><div><small>${esc(h.mottatt)}</small></div>
+    <div><b>${esc(h.navn || h.epost)}</b>${h.type ? " · " + esc(h.type) : ""}${h.antall ? " · " + h.antall + " pers" : ""}<br><small>${h.fra ? "Ønsker " + fmt(h.fra) + (h.til && h.til !== h.fra ? "–" + fmt(h.til) : "") : "Ingen dato oppgitt"}</small></div>
+    <div><span class="chip ${h.ledig}">${LED[h.ledig]}</span></div><div><span class="chip hs-${h.status}">${HS[h.status]}</span></div></div>`).join("")
+    || "<p style='padding:14px'>Ingen henvendelser her ennå. De dukker opp når nettsiden er koblet til, eller når du limer inn en e-post.</p>";
+}
+$("#henvVis").onchange = lastHenv;
+function visH(h) {
+  aktivH = h; const f = $("#hSkjema").elements;
+  $("#hTittel").textContent = h.navn || h.epost || "Henvendelse";
+  $("#hStatus").className = "chip hs-" + h.status; $("#hStatus").textContent = HS[h.status];
+  $("#hMottatt").textContent = `mottatt ${h.mottatt} · ${h.kilde === "skjema" ? "kontaktskjema" : "limt inn"}`;
+  for (const k of ["navn","epost","telefon","type","antall","fra","til"]) f[k].value = h[k] ?? "";
+  $("#hMelding").textContent = h.melding || ""; $("#hMelding").hidden = !h.melding;
+  const l = h.ledighet;
+  $("#hLed").innerHTML = l.status === "ledig" ? `<span class="chip ledig">Ledig</span> Ingen bookinger på ønsket dato.`
+    : l.status === "opptatt" ? `<span class="chip opptatt">Opptatt</span> ${l.opptattAv.map(esc).join(", ")}${l.forslag.length ? `<br>Nærmeste ledige: ${l.forslag.map(fmt).join(", ")}` : ""}`
+    : `<span class="chip ukjent">Ingen dato</span> Kunden har ikke oppgitt dato.`;
+  $("#hSvar").value = h.svar;
+  $("#hHold").textContent = h.booking ? "Åpne booking" : "Hold av dato";
+  $("#hBook").hidden = h.status === "booket";
+}
+async function aapneH(id) { visH(await api(`/api/henvendelse/${id}/`)); $("#hDlg").showModal(); }
+async function lagreH(ekstra = {}) {
+  const f = $("#hSkjema").elements, d = {id: aktivH.id, svar: $("#hSvar").value, ...ekstra};
+  for (const k of ["navn","epost","telefon","type","antall","fra","til"]) d[k] = f[k].value;
+  const h = await api("/api/henvendelse/oppdater/", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(d)});
+  if (h.feil) { toast(h.feil); return null; }
+  return h;
+}
+["fra","til","antall"].forEach(k => $("#hSkjema").elements[k].addEventListener("change", async () => { const h = await lagreH({nyttUtkast: true}); if (h) visH(h); }));
+$("#hNytt").onclick = async () => { const h = await lagreH({nyttUtkast: true}); if (h) visH(h); };
+$("#hKopier").onclick = async () => {
+  try { await navigator.clipboard.writeText($("#hSvar").value); } catch (e) { $("#hSvar").select(); document.execCommand("copy"); }
+  const h = await lagreH(aktivH.status === "ny" ? {status: "besvart"} : {}); if (h) visH(h);
+  toast("Svar kopiert – lim inn i Outlook"); lastHenv(); last();
+};
+$("#hMail").onclick = async () => {
+  const h = await lagreH(aktivH.status === "ny" ? {status: "besvart"} : {}); if (!h) return; visH(h);
+  location.href = `mailto:${encodeURIComponent(h.epost)}?subject=${encodeURIComponent(h.emne)}&body=${encodeURIComponent($("#hSvar").value)}`;
+  lastHenv(); last();
+};
+$("#hAvslutt").onclick = async () => { const h = await lagreH({status: "avsluttet"}); if (h) { $("#hDlg").close(); toast("Avsluttet"); lastHenv(); last(); } };
+async function tilBooking(status) {
+  const h = await lagreH(); if (!h) return;
+  if (!h.fra) { toast("Legg inn ønsket dato først"); return; }
+  if (h.ledighet.status === "opptatt" && !confirm("Datoen er opptatt:\n" + h.ledighet.opptattAv.join("\n") + "\n\nLegge inn likevel?")) return;
+  const r = await api("/api/henvendelse/til-booking/", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({id: h.id, status})});
+  if (r.feil) { toast(r.feil); return; }
+  $("#hDlg").close(); toast(status === "bekreftet" ? "Booking bekreftet – sjekk pris og detaljer" : "Datoen er holdt av"); await last(); lastHenv();
+  aapne(r.booking);
+}
+$("#hHold").onclick = () => { if (aktivH.booking) { $("#hDlg").close(); aapne(aktivH.booking); } else tilBooking("foresporsel"); };
+$("#hBook").onclick = () => tilBooking("bekreftet");
+$("#limInnKnapp").onclick = () => { $("#limTekst").value = ""; $("#limFeil").hidden = true; $("#limDlg").showModal(); $("#limTekst").focus(); };
+$("#limSkjema").addEventListener("submit", async e => {
+  e.preventDefault();
+  const r = await api("/api/henvendelse/lim-inn/", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({tekst: $("#limTekst").value})});
+  if (r.feil) { $("#limFeil").textContent = r.feil; $("#limFeil").hidden = false; return; }
+  $("#limDlg").close(); visFane("henv"); last(); aapneH(r.id);
+});
+document.addEventListener("click", e => {
+  const hr = e.target.closest("[data-hid]"); if (hr) { aapneH(+hr.dataset.hid); return; }
+  if (e.target.closest("[data-henv]")) { e.preventDefault(); visFane("henv"); }
+});
+
 // ---------- klikk ----------
 document.addEventListener("click", e => {
   const id = e.target.closest("[data-id]"); if (id && !e.target.closest("dialog")) { aapne(+id.dataset.id); $("#sokres").hidden = true; return; }
@@ -457,8 +586,15 @@ $("#nyKnapp").onclick = () => aapne(null);
 $("#forrige").onclick = () => { aar--; last(); };
 $("#neste").onclick = () => { aar++; last(); };
 $("#menyKnapp").onclick = () => $("#meny").hidden = !$("#meny").hidden;
-$("#visKal").onclick = () => { vis = "kal"; $("#kalWrap").hidden = false; $("#liste").hidden = true; $("#visKal").classList.add("på"); $("#visListe").classList.remove("på"); };
-$("#visListe").onclick = () => { vis = "liste"; $("#kalWrap").hidden = true; $("#liste").hidden = false; $("#visListe").classList.add("på"); $("#visKal").classList.remove("på"); };
+function visFane(f) {
+  vis = f;
+  $("#kalWrap").hidden = f !== "kal"; $("#liste").hidden = f !== "liste"; $("#henv").hidden = f !== "henv";
+  $("#visKal").classList.toggle("på", f === "kal"); $("#visListe").classList.toggle("på", f === "liste"); $("#visHenv").classList.toggle("på", f === "henv");
+  if (f === "henv") lastHenv();
+}
+$("#visKal").onclick = () => visFane("kal");
+$("#visListe").onclick = () => visFane("liste");
+$("#visHenv").onclick = () => visFane("henv");
 if (innerWidth < 700) $("#visListe").click();
 
 let sokT;
