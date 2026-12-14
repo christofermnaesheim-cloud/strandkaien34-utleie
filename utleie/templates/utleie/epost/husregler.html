@@ -1,0 +1,18 @@
+<!doctype html><html lang="nb"><body style="margin:0;background:#f2f4f6;font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#1b2430">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f2f4f6;padding:24px 0"><tr><td align="center">
+<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;background:#ffffff;border-radius:12px;overflow:hidden">
+<tr><td style="background:#293b49;padding:26px 30px" align="left">{% if logo %}<img src="{{ logo }}" alt="Strandkaien 34" height="44" style="display:block;height:44px">{% else %}<span style="color:#fff;font-family:Georgia,serif;font-size:26px">Strandkaien 34</span>{% endif %}</td></tr>
+<tr><td style="padding:28px 30px 8px;font-size:15px;line-height:1.55">
+<p style="margin:0 0 12px">Hei {{ fornavn }},</p>
+<p style="margin:0 0 4px">Takk for at dere har booket Strandkaien 34 <b>{{ dato }}</b>! Her er litt praktisk informasjon, så alle får en god opplevelse i lokalet.</p>
+</td></tr>
+{% for tittel, punkter in seksjoner %}<tr><td style="padding:14px 30px 0">
+<h2 style="margin:0 0 6px;font-family:Georgia,serif;font-weight:400;font-size:19px;color:#293b49">{{ tittel }}</h2>
+<ul style="margin:0;padding-left:20px;font-size:15px;line-height:1.55">{% for p in punkter %}<li style="margin:0 0 3px">{{ p|safe }}</li>{% endfor %}</ul>
+</td></tr>{% endfor %}
+<tr><td style="padding:22px 30px 28px;font-size:15px;line-height:1.55">
+<p style="margin:0 0 16px">Takk for at dere tar hensyn og bidrar til at lokalet holdes i god stand 🙂</p>
+<p style="margin:0;white-space:pre-line">{{ signatur }}</p>
+</td></tr>
+<tr><td style="background:#f7f9fb;padding:14px 30px;font-size:12px;color:#5d6b7a">Strandkaien 34 · 4005 Stavanger · Svar på denne e-posten hvis dere har spørsmål.</td></tr>
+</table></td></tr></table></body></html>

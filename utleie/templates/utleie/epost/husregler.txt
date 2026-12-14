@@ -1,0 +1,41 @@
+{% autoescape off %}Hei {{ fornavn }},
+
+Takk for at dere har booket Strandkaien 34 {{ dato }}! Her er litt praktisk informasjon, så alle får en god opplevelse i lokalet.
+
+LYS
+- Lysbryter med 4 knapper finnes på veggen ved siden av den sorte døren mot gangen
+- Slå på lys: øverste knapp til venstre
+- Dim lys: hold inne nederste knapp til venstre
+- Døren mot gangen må holdes lukket til enhver tid
+
+LYD / MUSIKK
+- Bruk tastatur og mus som ligger i baren
+- Gå inn på Spotify og trykk «Koble til»
+- Velg «Vågen 1–4» eller «2–4» for å koble til Sonos-anlegget
+- Volum styres best via Sonos-appen, men kan også styres via Spotify
+
+RYDDING OG RENHOLD
+- Lokalet vaskes etter avtale og er inkludert i prisen
+- For at vask skal kunne gjennomføres må lokalet ryddes før dere går
+- Tenk at dere forlater lokalet slik dere fant det – alt dere tar med inn, skal tas med ut
+
+SØPPEL
+- Det finnes 2 søppeldunker i baren, og søppelposer ligger i nederste skuff i baren
+- Knyt igjen posene og ta dem med ut på baksiden, hvor det står 3 søppeldunker
+
+GLASS OG TALLERKENER
+- Bruker dere glass eller tallerkener, kan dere benytte oppvaskmaskinen på kjøkkenet. Tabletter finnes i skapet ved siden av oppvaskmaskinen, oppi bøtten
+- Maskinen bruker normalt 10–15 minutter per vask
+
+FØR DERE GÅR – SJEKKLISTE
+- Pause musikken
+- Ikke slå av skjermer eller PC
+- Legg nøkkelen på baren under TV-en
+- Slå av lys
+- Dørene låser seg automatisk – sjekk gjerne at døren går i lås
+
+Takk for at dere tar hensyn og bidrar til at lokalet holdes i god stand 🙂
+
+{{ signatur }}
+Strandkaien 34, 4005 Stavanger
+{% endautoescape %}

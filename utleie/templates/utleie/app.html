@@ -194,7 +194,8 @@ header .merke svg{height:30px;width:auto;display:block}header .merke span{font-s
           <div><label>Antall gjester<input name="antall" type="number" min="0"></label></div>
           <div><label>Pris (kr)<input name="pris" inputmode="numeric" placeholder="10000"></label></div>
         </div>
-        <label class="chk"><input type="checkbox" name="info"> S34-info (husregler) sendt til leietaker</label>
+        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><label class="chk"><input type="checkbox" name="info"> S34-info (husregler) sendt til leietaker</label>
+        <button type="button" class="btn" id="infoKnapp" style="margin-top:8px;padding:6px 12px" hidden>✉ Send husregler …</button></div>
       </fieldset>
       <fieldset><legend>Utvask</legend>
         <div class="rad">
@@ -261,6 +262,21 @@ header .merke svg{height:30px;width:auto;display:block}header .merke span{font-s
     <div class="dkropp"><p>Kopier hele e-posten fra Outlook (Ctrl+A, Ctrl+C) og lim den inn her. Skjema-e-poster tolkes automatisk; for vanlige e-poster hentes e-postadressen, og du fyller inn resten.</p>
       <textarea id="limTekst" style="min-height:260px"></textarea><p class="feil" id="limFeil" hidden></p></div>
     <div class="dfot"><span class="fyll"></span><button type="button" class="btn" data-lukk>Avbryt</button><button type="submit" class="btn pri">Legg inn</button></div>
+  </form>
+</dialog>
+
+<dialog id="infoDlg">
+  <form method="dialog" id="infoSkjema">
+    <div class="dhode"><h2>Send husregler</h2><button type="button" class="lukk" data-lukk aria-label="Lukk">×</button></div>
+    <div class="dkropp">
+      <div class="rad"><div style="grid-column:1/-1"><label>Til<input id="infoTil" type="email"></label></div>
+      <div style="grid-column:1/-1"><label>Emne<input id="infoEmne" disabled></label></div></div>
+      <p id="infoVarsel" style="color:var(--muted);font-size:13px"></p>
+      <div class="melding" id="infoTekst" style="max-height:320px;overflow:auto;font-size:13px"></div>
+      <p class="feil" id="infoFeil" hidden></p>
+    </div>
+    <div class="dfot"><span class="fyll"></span><button type="button" class="btn" data-lukk>Avbryt</button>
+      <button type="button" class="btn" id="infoMail">Åpne i e-post</button><button type="submit" class="btn pri" id="infoSend">Send nå</button></div>
   </form>
 </dialog>
 
@@ -415,11 +431,12 @@ async function aapne(id, nyDato) {
     $("#logg").innerHTML = b.logg.map(l => `<div>${l.tid}${l.bruker ? " · " + esc(l.bruker) : ""} – ${esc(l.tekst)}</div>`).join("");
     $("#loggBoks").hidden = !b.logg.length; $("#slettKnapp").hidden = false;
     $("#ttRad").hidden = !data.tripletex || !!b.faktura || b.status === "intern" || b.status === "kansellert";
+    $("#infoKnapp").hidden = b.status === "intern" || b.status === "kansellert";
     $("#ttInfo").textContent = b.pris ? "" : "Legg inn pris først.";
   } else {
     $("#dTittel").textContent = "Ny booking"; skj.elements.dato.value = nyDato || data.idag;
     skj.elements.vask.value = "ikke_bestilt"; settStatus("bekreftet");
-    $("#loggBoks").hidden = true; $("#slettKnapp").hidden = true; $("#ttRad").hidden = true;
+    $("#loggBoks").hidden = true; $("#slettKnapp").hidden = true; $("#ttRad").hidden = true; $("#infoKnapp").hidden = true;
   }
   dlg.showModal();
   if (!id) skj.elements.tittel.focus();
@@ -656,6 +673,30 @@ $("#hjHenv").onclick = () => visFane("henv");
 $("#hjKal").onclick = () => visFane("kal");
 $("#hjAlle").onclick = () => visFane("liste");
 document.addEventListener("click", e => { const g = e.target.closest("[data-mal]"); if (g) visFane(g.dataset.mal); });
+
+// ---------- Husregler ----------
+let infoId = null, infoData = null;
+$("#infoKnapp").addEventListener("click", async () => {
+  const id = await lagre(false, true); if (!id) return;
+  infoId = id; const d = infoData = await api(`/api/booking/${id}/husregler/`);
+  $("#infoTil").value = d.til; $("#infoEmne").value = d.emne; $("#infoTekst").textContent = d.tekst; $("#infoFeil").hidden = true;
+  $("#infoSend").hidden = !d.automatisk;
+  $("#infoVarsel").innerHTML = (d.sendtFor ? "<b>Merk:</b> husreglene er allerede registrert som sendt. " : "") +
+    (d.automatisk ? "«Send nå» sender e-posten direkte fra post@strandkaien34.no, og haker av for S34-info." : "Automatisk sending er ikke satt opp ennå – «Åpne i e-post» åpner teksten i Outlook, så sender du selv.");
+  $("#infoDlg").showModal();
+});
+async function sendInfo(manuelt) {
+  const til = $("#infoTil").value.trim();
+  if (!til.includes("@")) { $("#infoFeil").textContent = "Skriv inn kundens e-postadresse."; $("#infoFeil").hidden = false; return; }
+  if (manuelt) location.href = `mailto:${encodeURIComponent(til)}?subject=${encodeURIComponent(infoData.emne)}&body=${encodeURIComponent(infoData.tekst)}`;
+  else { $("#infoSend").disabled = true; $("#infoSend").textContent = "Sender …"; }
+  const r = await api("/api/husregler/send/", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({id: infoId, til, manuelt})});
+  $("#infoSend").disabled = false; $("#infoSend").textContent = "Send nå";
+  if (r.feil) { $("#infoFeil").textContent = r.feil; $("#infoFeil").hidden = false; return; }
+  $("#infoDlg").close(); dlg.close(); toast(manuelt ? "Åpnet i e-post – S34-info merket som sendt" : `Husregler sendt til ${til}`); last();
+}
+$("#infoSkjema").addEventListener("submit", e => { e.preventDefault(); sendInfo(false); });
+$("#infoMail").onclick = () => sendInfo(true);
 
 // ---------- klikk ----------
 document.addEventListener("click", e => {

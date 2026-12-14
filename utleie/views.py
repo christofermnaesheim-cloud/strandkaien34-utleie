@@ -542,3 +542,73 @@ def hjem(request):
                                     "type": h.type_arrangement, "ledig": hv.ledighet(h)["status"]} for h in nye]},
         "oppfolging": _oppfolging(idag),
     })
+
+
+# ---------------------------------------------------------------- Husregler på e-post
+from django.templatetags.static import static  # noqa: E402
+from django.template.loader import render_to_string  # noqa: E402
+
+from . import epost as ep  # noqa: E402
+
+HUSREGLER = [
+    ("Lys", ["Lysbryter med 4 knapper finnes på veggen ved siden av <b>den sorte døren mot gangen</b>",
+             "<b>Slå på lys:</b> øverste knapp til venstre", "<b>Dim lys:</b> hold inne nederste knapp til venstre",
+             "<b>Døren mot gangen må holdes lukket til enhver tid</b>"]),
+    ("Lyd / musikk", ["Bruk <b>tastatur og mus</b> som ligger i baren", "Gå inn på <b>Spotify</b> og trykk <b>«Koble til»</b>",
+                      "Velg <b>«Vågen 1–4»</b> eller <b>«2–4»</b> for å koble til Sonos-anlegget",
+                      "Volum styres best via Sonos-appen, men kan også styres via Spotify"]),
+    ("Rydding og renhold", ["Lokalet vaskes etter avtale og er inkludert i prisen",
+                            "For at vask skal kunne gjennomføres må lokalet ryddes før dere går",
+                            "Tenk at dere forlater lokalet slik dere fant det – alt dere tar med inn, skal tas med ut"]),
+    ("Søppel", ["Det finnes 2 søppeldunker i baren, og søppelposer ligger i nederste skuff i baren",
+                "Knyt igjen posene og ta dem med ut på baksiden, hvor det står 3 søppeldunker"]),
+    ("Glass og tallerkener", ["Bruker dere glass eller tallerkener, kan dere benytte oppvaskmaskinen på kjøkkenet. Tabletter finnes i skapet ved siden av oppvaskmaskinen, oppi bøtten",
+                              "Maskinen bruker normalt 10–15 minutter per vask"]),
+    ("Før dere går – sjekkliste", ["Pause musikken", "<b>Ikke</b> slå av skjermer eller PC", "Legg <b>nøkkelen på baren under TV-en</b>",
+                                   "Slå av lys", "Dørene låser seg automatisk – sjekk gjerne at døren går i lås"]),
+]
+
+
+def _husregler(request, b):
+    fornavn = (b.kontaktperson or b.tittel).split("/")[0].split(",")[0].split()[0] if (b.kontaktperson or b.tittel).strip() else ""
+    if b.kontaktperson == "" and b.orgnr:
+        fornavn = ""  # firma uten kontaktperson: «Hei,»
+    mnd = hv.MND
+    dato = f"{b.dato.day}. {mnd[b.dato.month - 1]}" + (f"–{b.til_dato.day}. {mnd[b.til_dato.month - 1]}" if b.til_dato and b.til_dato > b.dato else "")
+    ctx = {"fornavn": fornavn, "dato": dato, "seksjoner": HUSREGLER, "signatur": hv.SIGNATUR,
+           "logo": request.build_absolute_uri(static("utleie/ordmerke-hvit.png"))}
+    emne = f"Velkommen til Strandkaien 34 {dato} – praktisk informasjon"
+    tekst = render_to_string("utleie/epost/husregler.txt", ctx).replace("Hei ,", "Hei,")
+    html = render_to_string("utleie/epost/husregler.html", ctx).replace("Hei ,", "Hei,")
+    return emne, tekst, html
+
+
+@beskyttet(api=True)
+def husregler_forhand(request, bid):
+    b = get_object_or_404(Booking, pk=bid)
+    emne, tekst, _ = _husregler(request, b)
+    return JsonResponse({"til": b.epost, "emne": emne, "tekst": tekst, "automatisk": ep.konfigurert(), "sendtFor": b.info_sendt})
+
+
+@beskyttet(api=True)
+@require_POST
+def husregler_send(request):
+    d = json.loads(request.body or "{}")
+    b = get_object_or_404(Booking, pk=d.get("id"))
+    til = (d.get("til") or b.epost or "").strip()
+    if "@" not in til:
+        return JsonResponse({"feil": "Legg inn kundens e-postadresse først."}, status=400)
+    manuelt = bool(d.get("manuelt"))  # åpnet i eget e-postprogram
+    if not manuelt:
+        emne, tekst, html = _husregler(request, b)
+        try:
+            ep.send(til, emne, tekst, html)
+        except ep.EpostFeil as e:
+            return JsonResponse({"feil": str(e)}, status=400)
+    if not b.epost:
+        b.epost = til
+    b.info_sendt = True
+    b.save(update_fields=["info_sendt", "epost", "endret"])
+    Hendelse.objects.create(booking=b, bruker=request.user,
+                            tekst=f"S34-info (husregler) {'åpnet i e-postprogram til' if manuelt else 'sendt på e-post til'} {til}")
+    return JsonResponse({"ok": True})
