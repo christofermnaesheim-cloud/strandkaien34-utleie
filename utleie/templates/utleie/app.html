@@ -151,7 +151,9 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);border-c
         <div class="rad">
           <div><label>Fakturert dato<input name="fakturert" type="date"></label></div>
           <div><label>Fakturanr. (Tripletex)<input name="faktura"></label></div>
+          <div><label>Betalt dato<input name="betalt" type="date" disabled></label></div>
         </div>
+        <div id="ttRad" style="margin-top:10px" hidden><button type="button" class="btn pri" id="ttKnapp">Fakturer i Tripletex …</button> <small id="ttInfo" style="color:var(--muted)"></small></div>
       </fieldset>
       <fieldset style="border:0"><legend>Notat</legend><textarea name="notat"></textarea></fieldset>
       <div id="loggBoks" hidden><fieldset style="border:0"><legend>Logg</legend><div class="logg" id="logg"></div></fieldset></div>
@@ -162,6 +164,14 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);border-c
   </form>
 </dialog>
 <datalist id="typer"><option>Bursdag</option><option>Konfirmasjon</option><option>Dåp</option><option>Bryllup</option><option>Festmiddag</option><option>Julebord</option><option>Firmaarrangement</option><option>Møte</option><option>Minnesamvær</option><option>Annet</option></datalist>
+
+<dialog id="ttDlg">
+  <form method="dialog" id="ttSkjema">
+    <div class="dhode"><h2>Fakturer i Tripletex</h2><button type="button" class="lukk" data-lukk aria-label="Lukk">×</button></div>
+    <div class="dkropp" id="ttKropp"><p>Henter fra Tripletex …</p></div>
+    <div class="dfot"><span class="fyll"></span><button type="button" class="btn" data-lukk>Avbryt</button><button type="submit" class="btn pri" id="ttLag" disabled>Lag faktura</button></div>
+  </form>
+</dialog>
 
 <dialog id="impDlg">
   <form method="dialog" id="impSkjema">
@@ -268,7 +278,8 @@ function tegnOppf() {
   const kort = (tittel, liste, varsel) => `<details${liste.length && varsel && innerWidth >= 700 ? " open" : ""}><summary><span class="n${liste.length && varsel ? " v" : ""}">${liste.length}</span>${tittel}</summary>
     <ul>${liste.map(b => `<li data-id="${b.id}">${fmt(b.dato)} – ${esc(b.tittel)}${b.pris ? " · kr " + kr(b.pris) : ""}</li>`).join("") || "<li style='cursor:default;color:var(--muted)'>Ingenting nå 👍</li>"}</ul></details>`;
   $("#oppf").innerHTML = kort("Skal faktureres", o.fakturer, true) + kort("Vask ikke bestilt (neste 3 uker)", o.vask, true) +
-    kort("Vask bestilt – bekreft utført", o.vaskUavklart, false) + kort("S34-info ikke sendt", o.info, true) + kort("Åpne forespørsler", o.foresporsler, false);
+    kort("Vask bestilt – bekreft utført", o.vaskUavklart, false) + kort("S34-info ikke sendt", o.info, true) + kort("Åpne forespørsler", o.foresporsler, false) +
+    (data.tripletex ? kort(`Forfalt, ikke betalt <button type="button" class="btn" id="sjekkBet" style="padding:2px 8px;font-size:12px;margin-left:6px">Sjekk Tripletex</button>`, o.ubetalt, true) : "");
 }
 
 function tegnListe() {
@@ -301,10 +312,12 @@ async function aapne(id, nyDato) {
     settStatus(b.status);
     $("#logg").innerHTML = b.logg.map(l => `<div>${l.tid}${l.bruker ? " · " + esc(l.bruker) : ""} – ${esc(l.tekst)}</div>`).join("");
     $("#loggBoks").hidden = !b.logg.length; $("#slettKnapp").hidden = false;
+    $("#ttRad").hidden = !data.tripletex || !!b.faktura || b.status === "intern" || b.status === "kansellert";
+    $("#ttInfo").textContent = b.pris ? "" : "Legg inn pris først.";
   } else {
     $("#dTittel").textContent = "Ny booking"; skj.elements.dato.value = nyDato || data.idag;
     skj.elements.vask.value = "ikke_bestilt"; settStatus("bekreftet");
-    $("#loggBoks").hidden = true; $("#slettKnapp").hidden = true;
+    $("#loggBoks").hidden = true; $("#slettKnapp").hidden = true; $("#ttRad").hidden = true;
   }
   dlg.showModal();
   if (!id) skj.elements.tittel.focus();
@@ -320,17 +333,18 @@ skj.elements.vask.addEventListener("change", e => {
     const d = parse(skj.elements.til.value || skj.elements.dato.value); d.setDate(d.getDate() + 1); skj.elements.vaskDato.value = iso(d);
   }
 });
-async function lagre(tving) {
+async function lagre(tving, bliStaaende) {
   const f = skj.elements, d = {id: aktiv?.id, status: valgtStatus, tving: !!tving};
   for (const k of ["tittel","kontaktperson","epost","telefon","orgnr","adresse","dato","til","type","antall","pris","notat","fakturert","faktura","vask","vaskDato","vaskBestilt","vaskKost","vaskNotat"]) d[k] = f[k].value;
   d.info = f.info.checked;
   if (!d.tittel || !d.dato) { $("#dFeil").textContent = "Fyll inn leietaker og dato."; $("#dFeil").hidden = false; return; }
   const r = await api("/api/booking/lagre/", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(d)});
   if (r.status === 409) {
-    if (confirm("Datoen er allerede opptatt:\n\n" + r.konflikt.join("\n") + "\n\nLagre likevel?")) return lagre(true);
+    if (confirm("Datoen er allerede opptatt:\n\n" + r.konflikt.join("\n") + "\n\nLagre likevel?")) return lagre(true, bliStaaende);
     return;
   }
   if (!r.ok) { $("#dFeil").textContent = r.feil || "Kunne ikke lagre"; $("#dFeil").hidden = false; return; }
+  if (bliStaaende) return r.id;
   dlg.close(); toast("Lagret"); last();
 }
 skj.addEventListener("submit", e => { e.preventDefault(); lagre(false); });
@@ -385,6 +399,52 @@ skj.elements.orgnr.addEventListener("change", async e => {
     toast(`Funnet i Brønnøysund: ${t.navn}${t.varsel ? " (" + t.varsel.toLowerCase() + ")" : ""}`);
   } else if (r) toast("Fant ikke org.nr. i Brønnøysund");
 });
+
+// ---------- Tripletex ----------
+let ttPlan = null, ttId = null;
+$("#ttKnapp").addEventListener("click", async () => {
+  const id = await lagre(false, true); if (!id) return;
+  ttId = id; ttPlan = null; $("#ttLag").disabled = true;
+  $("#ttKropp").innerHTML = "<p>Henter kunde og produkter fra Tripletex …</p>"; $("#ttDlg").showModal();
+  const p = await api(`/api/tripletex/plan/${id}/`);
+  if (p.feil) { $("#ttKropp").innerHTML = `<p class="feil">${esc(p.feil)}</p>`; return; }
+  ttPlan = p;
+  const kunde = p.kunde ? `<b>${esc(p.kunde.navn)}</b> <small>(finnes i Tripletex, funnet på ${esc(p.kunde.treff)}${p.kunde.epost ? " · " + esc(p.kunde.epost) : ""})</small>`
+    : `<b>${esc(p.nyKunde.navn)}</b> <small>(ny ${p.nyKunde.privat ? "privatkunde" : "bedriftskunde"} opprettes${p.nyKunde.orgnr ? ", org.nr. " + esc(p.nyKunde.orgnr) : ""}${p.nyKunde.epost ? ", " + esc(p.nyKunde.epost) : ""})</small>`;
+  $("#ttKropp").innerHTML = `
+    ${p.problemer.length ? `<p class="feil">${p.problemer.map(esc).join("<br>")}</p>` : ""}
+    <fieldset><legend>Kunde</legend>${kunde}</fieldset>
+    <fieldset><legend>Fakturalinje</legend><div class="rad">
+      <div style="grid-column:1/-1"><label>Produkt<select id="ttProdukt">${p.produkter.map(x => `<option value="${x.nummer}" ${x.nummer === p.produkt ? "selected" : ""}>${esc(x.nummer)} ${esc(x.navn)} (${x.mva} % mva)</option>`).join("")}</select></label></div>
+      <div><label>Pris (kr)<input id="ttPris" value="${p.pris ? kr(p.pris) : ""}" disabled></label></div>
+      <div><label>Prisen er<select id="ttInkl"><option value="0">ekskl. mva</option><option value="1">inkl. mva</option></select></label></div>
+      <div style="grid-column:1/-1"><label>Tekst på fakturaen<input id="ttTekst" value="${esc(p.tekst)}" maxlength="250"></label></div>
+    </div><p id="ttSum" style="margin:8px 0 0"></p></fieldset>
+    <p style="color:var(--muted);font-size:13px">Fakturadato ${fmt(p.fakturadato)}, forfall ${fmt(p.forfall)} (${p.forfallDager} dager). Fakturaen lages i Tripletex, men <b>sendes ikke</b> – du sender den selv derfra. Bookingen blir grønn og får fakturanummeret.</p>`;
+  const oppd = () => {
+    const pr = p.produkter.find(x => x.nummer === $("#ttProdukt").value), mva = pr ? pr.mva : 0, inkl = $("#ttInkl").value === "1", bel = p.pris || 0;
+    const eks = inkl ? bel / (1 + mva / 100) : bel, tot = inkl ? bel : bel * (1 + mva / 100);
+    $("#ttSum").innerHTML = `Ekskl. mva: kr ${kr(Math.round(eks))} · mva ${mva} %: kr ${kr(Math.round(tot - eks))} · <b>Totalt: kr ${kr(Math.round(tot))}</b>`;
+  };
+  $("#ttProdukt").onchange = oppd; $("#ttInkl").onchange = oppd; oppd();
+  $("#ttLag").disabled = !p.pris || !p.produkter.length || p.problemer.some(x => x.includes("allerede"));
+});
+$("#ttSkjema").addEventListener("submit", async e => {
+  e.preventDefault(); if (!ttPlan) return;
+  $("#ttLag").disabled = true; $("#ttLag").textContent = "Lager faktura …";
+  const r = await api("/api/tripletex/fakturer/", {method: "POST", headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({id: ttId, produkt: $("#ttProdukt").value, inklMva: $("#ttInkl").value === "1", tekst: $("#ttTekst").value})});
+  $("#ttLag").textContent = "Lag faktura";
+  if (r.feil) { $("#ttKropp").insertAdjacentHTML("afterbegin", `<p class="feil">${esc(r.feil)}</p>`); $("#ttLag").disabled = false; return; }
+  $("#ttDlg").close(); dlg.close(); toast(`Faktura ${r.faktura_nr} laget i Tripletex – send den derfra`); last();
+});
+document.addEventListener("click", async e => {
+  if (!e.target.closest("#sjekkBet")) return;
+  e.preventDefault(); e.stopPropagation();
+  const r = await api("/api/tripletex/betalinger/", {method: "POST"});
+  if (r.feil) { toast(r.feil); return; }
+  toast(r.betalt.length ? `${r.betalt.length} betalt: ${r.betalt.join(", ")}` : `Sjekket ${r.sjekket} fakturaer – ingen nye betalinger`); last();
+}, true);
 
 // ---------- klikk ----------
 document.addEventListener("click", e => {

@@ -13,4 +13,7 @@ urlpatterns = [
     path("api/importer/", views.importer_excel, name="importer"),
     path("api/sok/", views.sok, name="sok"),
     path("api/brreg/", views.brreg, name="brreg"),
+    path("api/tripletex/plan/<int:bid>/", views.tt_plan, name="tt_plan"),
+    path("api/tripletex/fakturer/", views.tt_fakturer, name="tt_fakturer"),
+    path("api/tripletex/betalinger/", views.tt_betalinger, name="tt_betalinger"),
 ]

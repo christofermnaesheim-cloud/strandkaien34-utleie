@@ -13,13 +13,21 @@ Django + PostgreSQL, hostet på Railway (samme oppsett som Boat Adventure Drift)
   vask som er bestilt men ikke bekreftet utført, S34-info som ikke er sendt og åpne forespørsler.
 - **Varsel om dobbeltbooking** før lagring.
 - **Logg** på hver booking: hvem endret hva og når.
+- **Oppslag i Brønnøysund** når du skriver firmanavn eller org.nr.: fyller ut navn, org.nr. og adresse.
 - **Liste-visning** (standard på mobil) og **søk** på navn, e-post, telefon og notat.
 - **Import av gamle Excel-kalendere** (meny → Importer Excel-kalender). Trygt å kjøre flere ganger.
 
 ## Kommer senere
 - **Trinn 2**: kontaktskjemaet på nettsiden sender henvendelser rett inn i appen, ledighet sjekkes automatisk
   og appen lager et svarutkast som godkjennes før det sendes. S34-info sendes automatisk ved bekreftelse.
-- **Trinn 3**: «Fakturer»-knapp som lager faktura i Tripletex og setter bookingen til grønn.
+
+## Tripletex (trinn 3)
+- **Fakturer i Tripletex …** i bookingen: viser først kunde, produkt, beløp med mva og fakturatekst. Etter bekreftelse
+  finnes kunden (org.nr. → e-post → navn) eller opprettes, ordren lages og gjøres om til faktura **uten å sendes**.
+  Du sender fakturaen selv fra Tripletex. Bookingen blir grønn og får fakturanummeret.
+- Produkt velges automatisk: **3601** (avgiftspliktig) når bookingen har org.nr., ellers **3600** (avgiftsfritt). Kan byttes i forhåndsvisningen.
+- Forfall 14 dager. «Forfalt, ikke betalt» i oppfølgingen, med knappen **Sjekk Tripletex** som registrerer betalte fakturaer.
+- Nøkkelen trenger tilgang til kunder, produkter, ordre, faktura og (lese) innbetalinger. Ikke lønn, bank eller bilag.
 
 ## Innlogging
 - Alle må bruke to-trinns innlogging (Google Authenticator / Microsoft Authenticator). Oppsettet vises ved første innlogging.
@@ -36,6 +44,8 @@ Django + PostgreSQL, hostet på Railway (samme oppsett som Boat Adventure Drift)
 | `SECRET_KEY` | Lang tilfeldig streng |
 | `DATABASE_URL` | `${{Postgres.DATABASE_URL}}` (referanse til databasen) |
 | `ADMIN_BRUKER`, `ADMIN_EPOST`, `ADMIN_PASSORD` | Første bruker (brukes bare når det ikke finnes brukere) |
+| `TRIPLETEX_TOKEN` | API-nøkkel fra Tripletex (Selskap → Ansatte → deg → API-tilgang) |
+| `TRIPLETEX_PRODUKT_BEDRIFT`, `TRIPLETEX_PRODUKT_PRIVAT`, `TRIPLETEX_FORFALL_DAGER` | Valgfritt. Standard 3601, 3600 og 14 |
 | `ALLOWED_HOSTS`, `CSRF_TRUSTED_ORIGINS` | Bare ved eget domene, f.eks. `utleie.strandkaien34.no` / `https://utleie.strandkaien34.no` |
 
 4. **Settings → Networking → Generate Domain**. Oppstart (`start.sh`): migrate → oppsett → collectstatic → gunicorn.

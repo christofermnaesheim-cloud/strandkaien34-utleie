@@ -17,6 +17,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST
 
 from . import importer as imp
+from . import tripletex as tt
 from .helligdager import helligdager
 from .models import Booking, Hendelse
 
@@ -56,6 +57,7 @@ def _ut(b):
         "type": b.type_arrangement, "antall": b.antall, "pris": int(b.pris) if b.pris is not None else None,
         "status": b.status, "notat": b.notat, "info": b.info_sendt,
         "fakturert": b.fakturert_dato.isoformat() if b.fakturert_dato else "", "faktura": b.faktura_nr,
+        "betalt": b.betalt_dato.isoformat() if b.betalt_dato else "", "ttFaktura": b.tripletex_faktura_id,
         "vask": b.vask_status, "vaskDato": b.vask_dato.isoformat() if b.vask_dato else "",
         "vaskBestilt": b.vask_bestilt_dato.isoformat() if b.vask_bestilt_dato else "",
         "vaskKost": int(b.vask_kostnad) if b.vask_kostnad is not None else None, "vaskNotat": b.vask_notat,
@@ -72,10 +74,12 @@ def _oppfolging(idag):
     vask_uavklart = aktive.filter(dato__lt=idag, dato__gte=idag - datetime.timedelta(days=60), vask_status=Booking.VASK_BESTILT)
     info = frem.filter(info_sendt=False, dato__lte=idag + datetime.timedelta(days=10))
     forespor = Booking.objects.filter(status=Booking.FORESPORSEL, dato__gte=idag)
+    ubetalt = Booking.objects.filter(tripletex_faktura_id__isnull=False, betalt_dato__isnull=True,
+                                     fakturert_dato__lt=idag - datetime.timedelta(days=tt.FORFALL))
     kort = lambda qs: [{"id": b.id, "dato": b.dato.isoformat(), "tittel": b.tittel, "pris": int(b.pris) if b.pris else None} for b in qs[:30]]
     return {
         "fakturer": kort(fakturer), "vask": kort(vask), "vaskUavklart": kort(vask_uavklart),
-        "info": kort(info), "foresporsler": kort(forespor),
+        "info": kort(info), "foresporsler": kort(forespor), "ubetalt": kort(ubetalt),
     }
 
 
@@ -91,7 +95,7 @@ def aar(request, aar):
     return JsonResponse({
         "aar": aar, "idag": idag.isoformat(), "bookinger": [_ut(b) for b in qs],
         "helligdager": hellig, "oppfolging": _oppfolging(idag),
-        "statuser": Booking.STATUSER, "vask": Booking.VASK,
+        "statuser": Booking.STATUSER, "vask": Booking.VASK, "tripletex": tt.konfigurert(),
         "bruker": request.user.get_full_name() or request.user.get_username(),
     })
 
@@ -279,3 +283,56 @@ def brreg(request):
     treff = [_enhet(e) for e in liste]
     cache.set(nokkel, treff, 3600)
     return JsonResponse({"treff": treff})
+
+
+# ---------------------------------------------------------------- Tripletex
+@beskyttet(api=True)
+def tt_plan(request, bid):
+    b = get_object_or_404(Booking, pk=bid)
+    try:
+        return JsonResponse(tt.plan(b))
+    except tt.TripletexFeil as e:
+        return JsonResponse({"feil": str(e)}, status=400)
+
+
+@beskyttet(api=True)
+@require_POST
+def tt_fakturer(request):
+    d = json.loads(request.body or "{}")
+    with transaction.atomic():
+        b = get_object_or_404(Booking.objects.select_for_update(), pk=d.get("id"))
+        produkt = str(d.get("produkt") or "")
+        if produkt not in (tt.PRODUKT_BEDRIFT, tt.PRODUKT_PRIVAT):
+            return JsonResponse({"feil": "Ukjent produkt"}, status=400)
+        try:
+            r = tt.fakturer(b, produkt, bool(d.get("inklMva")), (d.get("tekst") or "").strip() or None)
+        except tt.TripletexFeil as e:
+            Hendelse.objects.create(booking=b, bruker=request.user, tekst=f"Fakturering i Tripletex feilet: {e}"[:500])
+            return JsonResponse({"feil": str(e)}, status=400)
+        gammel = b.status
+        b.tripletex_kunde_id, b.tripletex_ordre_id, b.tripletex_faktura_id = r["kunde_id"], r["ordre_id"], r["faktura_id"]
+        b.faktura_nr, b.fakturert_dato, b.status = r["faktura_nr"], timezone.localdate(), Booking.FAKTURERT
+        b.save()
+        Hendelse.objects.create(booking=b, bruker=request.user, tekst=(
+            f"Faktura {r['faktura_nr']} laget i Tripletex (produkt {produkt}, kr {r['belop']}, ikke sendt til kunden)"
+            + (f"; status: {STATUS_NAVN[gammel].lower()} → fakturert" if gammel != Booking.FAKTURERT else ""))[:500])
+    return JsonResponse({"ok": True, **r})
+
+
+@beskyttet(api=True)
+@require_POST
+def tt_betalinger(request):
+    qs = list(Booking.objects.filter(tripletex_faktura_id__isnull=False, betalt_dato__isnull=True))
+    try:
+        utest = tt.betalinger([b.tripletex_faktura_id for b in qs])
+    except tt.TripletexFeil as e:
+        return JsonResponse({"feil": str(e)}, status=400)
+    betalt = []
+    for b in qs:
+        rest = utest.get(b.tripletex_faktura_id)
+        if rest is not None and abs(float(rest)) < 0.5:
+            b.betalt_dato = timezone.localdate()
+            b.save(update_fields=["betalt_dato", "endret"])
+            Hendelse.objects.create(booking=b, bruker=request.user, tekst=f"Faktura {b.faktura_nr} er betalt (sjekket mot Tripletex)")
+            betalt.append(b.tittel)
+    return JsonResponse({"sjekket": len(qs), "betalt": betalt})

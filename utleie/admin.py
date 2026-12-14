@@ -16,4 +16,5 @@ class BookingAdmin(admin.ModelAdmin):
     list_filter = ("status", "vask_status", "kilde", "dato")
     search_fields = ("tittel", "kontaktperson", "epost", "telefon", "notat")
     date_hierarchy = "dato"
+    readonly_fields = ("tripletex_kunde_id", "tripletex_ordre_id", "tripletex_faktura_id", "kilde")
     inlines = [HendelseInline]

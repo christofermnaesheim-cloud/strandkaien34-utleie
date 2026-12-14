@@ -38,6 +38,10 @@ class Booking(models.Model):
     info_sendt = models.BooleanField("S34-info sendt", default=False)
     fakturert_dato = models.DateField(null=True, blank=True)
     faktura_nr = models.CharField("Fakturanr. (Tripletex)", max_length=40, blank=True)
+    betalt_dato = models.DateField("Betalt dato", null=True, blank=True)
+    tripletex_kunde_id = models.BigIntegerField(null=True, blank=True, editable=False)
+    tripletex_ordre_id = models.BigIntegerField(null=True, blank=True, editable=False)
+    tripletex_faktura_id = models.BigIntegerField(null=True, blank=True, editable=False)
 
     vask_status = models.CharField("Utvask", max_length=20, choices=VASK, default=VASK_IKKE_BESTILT, blank=True)
     vask_dato = models.DateField("Vaskes dato", null=True, blank=True)
