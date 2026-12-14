@@ -12,4 +12,5 @@ urlpatterns = [
     path("api/booking/slett/", views.slett, name="slett"),
     path("api/importer/", views.importer_excel, name="importer"),
     path("api/sok/", views.sok, name="sok"),
+    path("api/brreg/", views.brreg, name="brreg"),
 ]

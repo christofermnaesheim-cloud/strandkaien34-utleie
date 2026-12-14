@@ -77,6 +77,9 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);border-c
 .lukk{background:none;border:0;font-size:22px;cursor:pointer;color:var(--muted)}
 .logg{font-size:12.5px;color:var(--muted);max-height:150px;overflow:auto}.logg div{padding:3px 0;border-bottom:1px dashed var(--line)}
 .feil{color:var(--bad);font-weight:600;margin:8px 0 0}
+.brreg{position:absolute;left:0;right:0;top:100%;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.15);z-index:5;max-height:300px;overflow:auto}
+.brreg div{padding:8px 12px;cursor:pointer;border-bottom:1px solid var(--line)}.brreg div:hover,.brreg div.akt{background:var(--bg)}
+.brreg small{color:var(--muted)}.brreg .kilde{font-size:11px;color:var(--muted);cursor:default;background:#fafbfc}
 .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;z-index:100}
 @media (max-width:700px){#sok{width:130px}.liste .r{grid-template-columns:80px 1fr;}.liste .r .x{display:none}header b{display:none}}
 </style>
@@ -117,11 +120,12 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);border-c
       </fieldset>
       <fieldset><legend>Leietaker</legend>
         <div class="rad">
-          <div style="grid-column:1/-1"><label>Leietaker / firma *<input name="tittel" required></label></div>
+          <div style="grid-column:1/-1;position:relative"><label>Leietaker / firma *<input name="tittel" required autocomplete="off" placeholder="Skriv navn – firma hentes fra Brønnøysund"></label><div id="brreg" class="brreg" hidden></div></div>
           <div><label>Kontaktperson<input name="kontaktperson"></label></div>
           <div><label>E-post<input name="epost" type="email"></label></div>
           <div><label>Telefon<input name="telefon" type="tel"></label></div>
-          <div><label>Org.nr.<input name="orgnr" inputmode="numeric"></label></div>
+          <div><label>Org.nr.<input name="orgnr" inputmode="numeric" placeholder="9 siffer"></label></div>
+          <div style="grid-column:1/-1"><label>Adresse<input name="adresse"></label></div>
         </div>
       </fieldset>
       <fieldset><legend>Arrangement</legend>
@@ -318,7 +322,7 @@ skj.elements.vask.addEventListener("change", e => {
 });
 async function lagre(tving) {
   const f = skj.elements, d = {id: aktiv?.id, status: valgtStatus, tving: !!tving};
-  for (const k of ["tittel","kontaktperson","epost","telefon","orgnr","dato","til","type","antall","pris","notat","fakturert","faktura","vask","vaskDato","vaskBestilt","vaskKost","vaskNotat"]) d[k] = f[k].value;
+  for (const k of ["tittel","kontaktperson","epost","telefon","orgnr","adresse","dato","til","type","antall","pris","notat","fakturert","faktura","vask","vaskDato","vaskBestilt","vaskKost","vaskNotat"]) d[k] = f[k].value;
   d.info = f.info.checked;
   if (!d.tittel || !d.dato) { $("#dFeil").textContent = "Fyll inn leietaker og dato."; $("#dFeil").hidden = false; return; }
   const r = await api("/api/booking/lagre/", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(d)});
@@ -336,6 +340,51 @@ $("#slettKnapp").addEventListener("click", async () => {
   dlg.close(); toast("Slettet"); last();
 });
 document.querySelectorAll("[data-lukk]").forEach(b => b.addEventListener("click", () => b.closest("dialog").close()));
+
+// ---------- Brønnøysund ----------
+let brT, brTreff = [], brAkt = -1;
+const brBoks = $("#brreg");
+function brVis() {
+  if (!brTreff.length) { brBoks.hidden = true; return; }
+  brBoks.innerHTML = brTreff.map((t, i) => `<div data-i="${i}" class="${i === brAkt ? "akt" : ""}"><b>${esc(t.navn)}</b> ${t.form ? `<small>${esc(t.form)}</small>` : ""}${t.varsel ? ` <span class="merke" style="background:#fde2df;color:var(--bad)">${esc(t.varsel)}</span>` : ""}<br><small>${esc(t.orgnr)} · ${esc(t.adresse)}</small></div>`).join("") + '<div class="kilde">Fra Enhetsregisteret (Brønnøysund). Privatperson? Bare skriv navnet og fortsett.</div>';
+  brBoks.hidden = false;
+}
+function brVelg(t) {
+  skj.elements.tittel.value = t.navn.replace(/\b(\p{L})(\p{L}*)/gu, (m, a, b) => ["AS","ASA","SA","ANS","DA","NUF","BA"].includes(m) ? m : a + b.toLowerCase());
+  skj.elements.orgnr.value = t.orgnr; skj.elements.adresse.value = t.adresse;
+  brTreff = []; brVis();
+  if (t.varsel) toast(`OBS: ${t.navn} er registrert som «${t.varsel.toLowerCase()}»`);
+}
+async function brSok(q) {
+  const r = await api(`/api/brreg/?q=${encodeURIComponent(q)}`);
+  if (skj.elements.tittel.value.trim() !== q && skj.elements.orgnr.value.trim() !== q) return;
+  return r;
+}
+skj.elements.tittel.addEventListener("input", e => {
+  clearTimeout(brT); const q = e.target.value.trim(); brAkt = -1;
+  if (q.length < 3) { brTreff = []; brVis(); return; }
+  brT = setTimeout(async () => { const r = await brSok(q); if (r) { brTreff = r.treff || []; brVis(); } }, 300);
+});
+skj.elements.tittel.addEventListener("keydown", e => {
+  if (brBoks.hidden) return;
+  if (e.key === "ArrowDown") { brAkt = Math.min(brAkt + 1, brTreff.length - 1); brVis(); e.preventDefault(); }
+  else if (e.key === "ArrowUp") { brAkt = Math.max(brAkt - 1, 0); brVis(); e.preventDefault(); }
+  else if (e.key === "Enter" && brAkt >= 0) { brVelg(brTreff[brAkt]); e.preventDefault(); }
+  else if (e.key === "Escape") { brTreff = []; brVis(); e.stopPropagation(); e.preventDefault(); }
+});
+skj.elements.tittel.addEventListener("blur", () => setTimeout(() => { brTreff = []; brVis(); }, 200));
+brBoks.addEventListener("mousedown", e => { const d = e.target.closest("[data-i]"); if (d) { e.preventDefault(); brVelg(brTreff[+d.dataset.i]); } });
+skj.elements.orgnr.addEventListener("change", async e => {
+  const nr = e.target.value.replace(/\s/g, "");
+  if (!/^\d{9}$/.test(nr)) return;
+  const r = await brSok(e.target.value.trim());
+  if (r && r.treff && r.treff[0]) {
+    const t = r.treff[0];
+    if (!skj.elements.adresse.value) skj.elements.adresse.value = t.adresse;
+    if (!skj.elements.tittel.value) skj.elements.tittel.value = t.navn;
+    toast(`Funnet i Brønnøysund: ${t.navn}${t.varsel ? " (" + t.varsel.toLowerCase() + ")" : ""}`);
+  } else if (r) toast("Fant ikke org.nr. i Brønnøysund");
+});
 
 // ---------- klikk ----------
 document.addEventListener("click", e => {

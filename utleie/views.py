@@ -1,10 +1,13 @@
 """Kalendersiden og et lite JSON-API for bookinger. Alt krever innlogging med to-trinns."""
 import datetime
 import json
+import urllib.parse
+import urllib.request
 from decimal import Decimal, InvalidOperation
 from functools import wraps
 
 from django.contrib.auth.decorators import login_required
+from django.core.cache import cache
 from django.db import transaction
 from django.db.models import Q
 from django.http import HttpResponse, JsonResponse
@@ -49,7 +52,7 @@ def app(request):
 def _ut(b):
     return {
         "id": b.id, "dato": b.dato.isoformat(), "til": b.til_dato.isoformat() if b.til_dato else "",
-        "tittel": b.tittel, "kontaktperson": b.kontaktperson, "epost": b.epost, "telefon": b.telefon, "orgnr": b.orgnr,
+        "tittel": b.tittel, "kontaktperson": b.kontaktperson, "epost": b.epost, "telefon": b.telefon, "orgnr": b.orgnr, "adresse": b.adresse,
         "type": b.type_arrangement, "antall": b.antall, "pris": int(b.pris) if b.pris is not None else None,
         "status": b.status, "notat": b.notat, "info": b.info_sendt,
         "fakturert": b.fakturert_dato.isoformat() if b.fakturert_dato else "", "faktura": b.faktura_nr,
@@ -120,7 +123,7 @@ def _tall(v):
 FELT = [  # (json-navn, modellfelt, konverter, visningsnavn)
     ("dato", "dato", _dato, "dato"), ("til", "til_dato", _dato, "til dato"), ("tittel", "tittel", str, "leietaker"),
     ("kontaktperson", "kontaktperson", str, "kontaktperson"), ("epost", "epost", str, "e-post"),
-    ("telefon", "telefon", str, "telefon"), ("orgnr", "orgnr", str, "org.nr."), ("type", "type_arrangement", str, "type"),
+    ("telefon", "telefon", str, "telefon"), ("orgnr", "orgnr", str, "org.nr."), ("adresse", "adresse", str, "adresse"), ("type", "type_arrangement", str, "type"),
     ("antall", "antall", lambda v: int(v) if v not in (None, "") else None, "antall"), ("pris", "pris", _tall, "pris"),
     ("status", "status", str, "status"), ("notat", "notat", str, "notat"), ("info", "info_sendt", bool, "S34-info sendt"),
     ("fakturert", "fakturert_dato", _dato, "fakturert dato"), ("faktura", "faktura_nr", str, "fakturanr."),
@@ -237,3 +240,42 @@ def sok(request):
                                 Q(telefon__icontains=q) | Q(notat__icontains=q)).order_by("-dato")[:40]
     return JsonResponse({"treff": [{"id": b.id, "dato": b.dato.isoformat(), "tittel": b.tittel, "status": b.status,
                                     "pris": int(b.pris) if b.pris else None} for b in qs]})
+
+
+BRREG = "https://data.brreg.no/enhetsregisteret/api/enheter"
+
+
+def _enhet(e):
+    a = e.get("forretningsadresse") or e.get("postadresse") or {}
+    gate = ", ".join(a.get("adresse") or [])
+    sted = " ".join(x for x in [a.get("postnummer"), (a.get("poststed") or "").title()] if x)
+    varsel = "Konkurs" if e.get("konkurs") else "Under avvikling" if e.get("underAvvikling") or e.get("underTvangsavviklingEllerTvangsopplosning") else "Slettet" if e.get("slettedato") else ""
+    return {"navn": e.get("navn", ""), "orgnr": e.get("organisasjonsnummer", ""), "adresse": ", ".join(x for x in [gate, sted] if x),
+            "sted": (a.get("poststed") or a.get("kommune") or "").title(), "form": (e.get("organisasjonsform") or {}).get("kode", ""), "varsel": varsel}
+
+
+@beskyttet(api=True)
+def brreg(request):
+    """Slår opp i Enhetsregisteret (Brønnøysund). Søk på navn, eller 9 sifre for org.nr."""
+    q = (request.GET.get("q") or "").strip()
+    nr = q.replace(" ", "")
+    if len(q) < 3:
+        return JsonResponse({"treff": []})
+    nokkel = "brreg:" + urllib.parse.quote(q.lower())
+    if (hit := cache.get(nokkel)) is not None:
+        return JsonResponse({"treff": hit})
+    url = f"{BRREG}/{nr}" if nr.isdigit() and len(nr) == 9 else f"{BRREG}?{urllib.parse.urlencode({'navn': q, 'size': 8})}"
+    try:
+        req = urllib.request.Request(url, headers={"Accept": "application/json", "User-Agent": "strandkaien34-utleie"})
+        with urllib.request.urlopen(req, timeout=6) as r:
+            d = json.load(r)
+    except urllib.error.HTTPError as e:
+        if e.code in (404, 410):
+            return JsonResponse({"treff": []})
+        return JsonResponse({"treff": [], "feil": "Brønnøysund svarer ikke akkurat nå"}, status=502)
+    except Exception:  # noqa: BLE001
+        return JsonResponse({"treff": [], "feil": "Brønnøysund svarer ikke akkurat nå"}, status=502)
+    liste = [d] if "organisasjonsnummer" in d else (d.get("_embedded") or {}).get("enheter", [])
+    treff = [_enhet(e) for e in liste]
+    cache.set(nokkel, treff, 3600)
+    return JsonResponse({"treff": treff})
