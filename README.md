@@ -35,9 +35,9 @@ Django + PostgreSQL, hostet på Railway (samme oppsett som Boat Adventure Drift)
 
 ## Husregler på e-post
 - Knappen **✉ Send husregler …** i bookingen viser e-posten (personlig hilsen, dato og husreglene fra «S34 info ved leie»).
-  **Send nå** sender via Brevo fra post@strandkaien34.no og haker av for S34-info. **Åpne i e-post** åpner teksten i Outlook.
-- Krever `EMAIL_API_KEY` (Brevo) og at avsenderdomenet strandkaien34.no er verifisert i Brevo. Uten nøkkel vises bare «Åpne i e-post».
-- Teksten ligger i `utleie/views.py` (HUSREGLER) og `utleie/templates/utleie/epost/husregler.txt`.
+- **Åpne i Outlook med vedlegg** laster ned en e-postkladd (.eml med `X-Unsent: 1`) som Outlook åpner som ny e-post med
+  mottaker, tekst og `Strandkaien34-husregler.pdf` vedlagt. **Kun tekst** åpner en vanlig e-postlenke (mobil). Begge haker av for S34-info.
+- Teksten ligger i `utleie/views.py` (HUSREGLER) og `utleie/templates/utleie/epost/husregler.txt`; PDF-en i `utleie/static/utleie/`.
 
 ## Innlogging
 - Alle må bruke to-trinns innlogging (Google Authenticator / Microsoft Authenticator). Oppsettet vises ved første innlogging.
@@ -56,8 +56,6 @@ Django + PostgreSQL, hostet på Railway (samme oppsett som Boat Adventure Drift)
 | `ADMIN_BRUKER`, `ADMIN_EPOST`, `ADMIN_PASSORD` | Første bruker (brukes bare når det ikke finnes brukere) |
 | `SKJEMA_NOKKEL` | Hemmelig nøkkel som nettsiden sender med henvendelser |
 | `STANDARD_PRIS`, `MAKS_SITTENDE` | Valgfritt. Pris i svarutkast (10000) og antall før spørsmål om sitteplass (40) |
-| `EMAIL_API_KEY` | Brevo API-nøkkel for e-post fra appen (husregler) |
-| `EMAIL_FRA`, `EMAIL_SVAR_TIL`, `EMAIL_KOPI` | Valgfritt. Avsender (standard «Strandkaien 34 <post@strandkaien34.no>»), svar-til og blindkopi til deg selv |
 | `TRIPLETEX_TOKEN` | API-nøkkel fra Tripletex (Selskap → Ansatte → deg → API-tilgang) |
 | `TRIPLETEX_PRODUKT_BEDRIFT`, `TRIPLETEX_PRODUKT_PRIVAT`, `TRIPLETEX_FORFALL_DAGER` | Valgfritt. Standard 3601, 3600 og 14 |
 | `ALLOWED_HOSTS`, `CSRF_TRUSTED_ORIGINS` | Bare ved eget domene, f.eks. `utleie.strandkaien34.no` / `https://utleie.strandkaien34.no` |

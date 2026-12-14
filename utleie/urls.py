@@ -13,6 +13,7 @@ urlpatterns = [
     path("api/booking/slett/", views.slett, name="slett"),
     path("api/booking/<int:bid>/husregler/", views.husregler_forhand, name="husregler_forhand"),
     path("api/husregler/send/", views.husregler_send, name="husregler_send"),
+    path("booking/<int:bid>/husregler.eml", views.husregler_kladd, name="husregler_kladd"),
     path("api/importer/", views.importer_excel, name="importer"),
     path("api/sok/", views.sok, name="sok"),
     path("api/brreg/", views.brreg, name="brreg"),

@@ -569,18 +569,58 @@ HUSREGLER = [
 ]
 
 
+def _fornavn(b):
+    """Fornavn til hilsen. Firma uten kontaktperson får tom streng («Hei,»)."""
+    if b.kontaktperson.strip():
+        return b.kontaktperson.split()[0]
+    return hv.fornavn(b.tittel, b.orgnr)
+
+
 def _husregler(request, b):
-    fornavn = (b.kontaktperson or b.tittel).split("/")[0].split(",")[0].split()[0] if (b.kontaktperson or b.tittel).strip() else ""
-    if b.kontaktperson == "" and b.orgnr:
-        fornavn = ""  # firma uten kontaktperson: «Hei,»
+    fornavn = _fornavn(b)
     mnd = hv.MND
     dato = f"{b.dato.day}. {mnd[b.dato.month - 1]}" + (f"–{b.til_dato.day}. {mnd[b.til_dato.month - 1]}" if b.til_dato and b.til_dato > b.dato else "")
     ctx = {"fornavn": fornavn, "dato": dato, "seksjoner": HUSREGLER, "signatur": hv.SIGNATUR,
            "logo": request.build_absolute_uri(static("utleie/ordmerke-hvit.png"))}
     emne = f"Velkommen til Strandkaien 34 {dato} – praktisk informasjon"
     tekst = render_to_string("utleie/epost/husregler.txt", ctx).replace("Hei ,", "Hei,")
+    tekst = tekst.replace("Her er litt praktisk informasjon,", "Her er litt praktisk informasjon (også vedlagt som PDF),")
     html = render_to_string("utleie/epost/husregler.html", ctx).replace("Hei ,", "Hei,")
+    html = html.replace("Her er litt praktisk informasjon,", "Her er litt praktisk informasjon (også vedlagt som PDF),")
     return emne, tekst, html
+
+
+def _husregler_pdf():
+    from django.contrib.staticfiles import finders
+    sti = finders.find("utleie/Strandkaien34-husregler.pdf")
+    if not sti:
+        from django.conf import settings
+        sti = str(settings.STATIC_ROOT / "utleie" / "Strandkaien34-husregler.pdf")
+    with open(sti, "rb") as f:
+        return [("Strandkaien34-husregler.pdf", f.read())]
+
+
+@beskyttet()
+def husregler_kladd(request, bid):
+    """Laster ned en e-postkladd (.eml) med PDF-vedlegg som åpnes i Outlook. Registrerer S34-info som sendt."""
+    from django.http import HttpResponse as _R
+    b = get_object_or_404(Booking, pk=bid)
+    til = (request.GET.get("til") or b.epost or "").strip()
+    emne, tekst, html = _husregler(request, b)
+    data = ep.kladd(til, emne, tekst, html, _husregler_pdf())
+    if "@" in til:
+        if not b.epost:
+            b.epost = til
+        b.info_sendt = True
+        b.save(update_fields=["info_sendt", "epost", "endret"])
+        Hendelse.objects.create(booking=b, bruker=request.user, tekst=f"S34-info (husregler) åpnet som e-postkladd med vedlegg til {til}")
+    import unicodedata
+    from urllib.parse import quote
+    navn = "".join(c for c in f"Husregler {b.tittel}" if c.isalnum() or c in " -_")[:60].strip() or "Husregler"
+    ascii_navn = unicodedata.normalize("NFKD", navn.replace("ø", "o").replace("Ø", "O").replace("æ", "ae").replace("Æ", "Ae")).encode("ascii", "ignore").decode() or "Husregler"
+    r = _R(data, content_type="message/rfc822")
+    r["Content-Disposition"] = f"attachment; filename=\"{ascii_navn}.eml\"; filename*=UTF-8''{quote(navn + '.eml')}"
+    return r
 
 
 @beskyttet(api=True)
@@ -602,7 +642,7 @@ def husregler_send(request):
     if not manuelt:
         emne, tekst, html = _husregler(request, b)
         try:
-            ep.send(til, emne, tekst, html)
+            ep.send(til, emne, tekst, html, _husregler_pdf())
         except ep.EpostFeil as e:
             return JsonResponse({"feil": str(e)}, status=400)
     if not b.epost:

@@ -272,11 +272,13 @@ header .merke svg{height:30px;width:auto;display:block}header .merke span{font-s
       <div class="rad"><div style="grid-column:1/-1"><label>Til<input id="infoTil" type="email"></label></div>
       <div style="grid-column:1/-1"><label>Emne<input id="infoEmne" disabled></label></div></div>
       <p id="infoVarsel" style="color:var(--muted);font-size:13px"></p>
+      <p style="font-size:13px;margin:0 0 8px">📎 Vedlegg: <a href="{% static 'utleie/Strandkaien34-husregler.pdf' %}" target="_blank" rel="noopener">Strandkaien34-husregler.pdf</a></p>
       <div class="melding" id="infoTekst" style="max-height:320px;overflow:auto;font-size:13px"></div>
       <p class="feil" id="infoFeil" hidden></p>
     </div>
     <div class="dfot"><span class="fyll"></span><button type="button" class="btn" data-lukk>Avbryt</button>
-      <button type="button" class="btn" id="infoMail">Åpne i e-post</button><button type="submit" class="btn pri" id="infoSend">Send nå</button></div>
+      <button type="button" class="btn" id="infoMail" title="Kun tekst – brukes på mobil">Kun tekst</button>
+      <button type="submit" class="btn pri" id="infoKladd">Åpne i Outlook med vedlegg</button></div>
   </form>
 </dialog>
 
@@ -680,23 +682,26 @@ $("#infoKnapp").addEventListener("click", async () => {
   const id = await lagre(false, true); if (!id) return;
   infoId = id; const d = infoData = await api(`/api/booking/${id}/husregler/`);
   $("#infoTil").value = d.til; $("#infoEmne").value = d.emne; $("#infoTekst").textContent = d.tekst; $("#infoFeil").hidden = true;
-  $("#infoSend").hidden = !d.automatisk;
   $("#infoVarsel").innerHTML = (d.sendtFor ? "<b>Merk:</b> husreglene er allerede registrert som sendt. " : "") +
-    (d.automatisk ? "«Send nå» sender e-posten direkte fra post@strandkaien34.no, og haker av for S34-info." : "Automatisk sending er ikke satt opp ennå – «Åpne i e-post» åpner teksten i Outlook, så sender du selv.");
+    "«Åpne i Outlook med vedlegg» laster ned en ferdig e-post. Åpne filen, så får du en ny e-post i Outlook med mottaker, tekst og PDF klar – trykk Send. «Kun tekst» åpner e-posten uten vedlegg (brukes på mobil).";
   $("#infoDlg").showModal();
 });
 async function sendInfo(manuelt) {
   const til = $("#infoTil").value.trim();
   if (!til.includes("@")) { $("#infoFeil").textContent = "Skriv inn kundens e-postadresse."; $("#infoFeil").hidden = false; return; }
   if (manuelt) location.href = `mailto:${encodeURIComponent(til)}?subject=${encodeURIComponent(infoData.emne)}&body=${encodeURIComponent(infoData.tekst)}`;
-  else { $("#infoSend").disabled = true; $("#infoSend").textContent = "Sender …"; }
   const r = await api("/api/husregler/send/", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({id: infoId, til, manuelt})});
-  $("#infoSend").disabled = false; $("#infoSend").textContent = "Send nå";
   if (r.feil) { $("#infoFeil").textContent = r.feil; $("#infoFeil").hidden = false; return; }
-  $("#infoDlg").close(); dlg.close(); toast(manuelt ? "Åpnet i e-post – S34-info merket som sendt" : `Husregler sendt til ${til}`); last();
+  $("#infoDlg").close(); dlg.close(); toast("Åpnet i e-post – S34-info merket som sendt"); last();
 }
-$("#infoSkjema").addEventListener("submit", e => { e.preventDefault(); sendInfo(false); });
 $("#infoMail").onclick = () => sendInfo(true);
+$("#infoSkjema").addEventListener("submit", e => e.preventDefault());
+$("#infoKladd").onclick = () => {
+  const til = $("#infoTil").value.trim();
+  if (!til.includes("@")) { $("#infoFeil").textContent = "Skriv inn kundens e-postadresse."; $("#infoFeil").hidden = false; return; }
+  location.href = `/booking/${infoId}/husregler.eml?til=${encodeURIComponent(til)}`;
+  setTimeout(() => { $("#infoDlg").close(); dlg.close(); toast("E-post lastet ned – åpne filen for å sende fra Outlook"); last(); }, 600);
+};
 
 // ---------- klikk ----------
 document.addEventListener("click", e => {

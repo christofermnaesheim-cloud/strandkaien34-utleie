@@ -192,10 +192,27 @@ def ledighet(h):
             "forslag": [d.isoformat() for d in ledige_rundt(h.dato_fra)] if o else []}
 
 
+FIRMAORD = {"as", "asa", "sa", "ans", "da", "nuf", "ba", "klubb", "lag", "forening", "kommune", "politidistrikt", "politiet",
+            "skole", "barnehage", "kirke", "menighet", "selskap", "gruppen", "group", "norge", "norway", "outlet", "senter",
+            "håndball", "fotball", "idrettslag", "il", "bk", "fk", "ik", "sk", "turn", "korps", "kor", "russ", "elevråd"}
+
+
+def fornavn(navn, orgnr=""):
+    """Fornavn til «Hei …,». Tom streng for firma, lag og foreninger. «Mina Nybakk / Pizzabakeren» → «Mina»."""
+    navn = (navn or "").strip()
+    if not navn:
+        return ""
+    forste = navn.split("/")[0].split(",")[0].strip()
+    ord_ = [o.strip(".").lower() for o in forste.split()]
+    if orgnr or any(o in FIRMAORD or o.endswith(("klubb", "klubben", "lag", "laget", "forening", "foreningen", "ball")) for o in ord_):
+        return ""
+    return forste.split()[0] if forste else ""
+
+
 def svarutkast(h, led=None):
     led = led or ledighet(h)
-    fornavn = (h.navn.split("/")[0].split()[0] if h.navn.strip() else "").strip()
-    linjer = [f"Hei {fornavn}," if fornavn else "Hei,", ""]
+    fornavn_ = fornavn(h.navn)
+    linjer = [f"Hei {fornavn_}," if fornavn_ else "Hei,", ""]
     if led["status"] == "ukjent":
         linjer += ["Takk for henvendelse!", "", "Hvilken dato tenker dere? Så sjekker jeg om lokalet er ledig."]
     elif led["status"] == "ledig":
