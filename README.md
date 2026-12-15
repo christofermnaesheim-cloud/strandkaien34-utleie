@@ -33,6 +33,12 @@ Django + PostgreSQL, hostet på Railway (samme oppsett som Boat Adventure Drift)
 - Forfall 14 dager. «Forfalt, ikke betalt» i oppfølgingen, med knappen **Sjekk Tripletex** som registrerer betalte fakturaer.
 - Nøkkelen trenger tilgang til kunder, produkter, ordre, faktura og (lese) innbetalinger. Ikke lønn, bank eller bilag.
 
+## Offentlig ledighetskalender
+- `/ledig/` – uten innlogging. Viser bare ledig/opptatt de neste 12 månedene (bekreftet, fakturert, forespørsel og intern = opptatt).
+  Ingen navn, priser eller detaljer. Oppdateres hvert 5. minutt.
+- `/ledig/?innebygd=1` – uten topptekst, for innbygging på nettsiden (iframe). Tillatte domener styres med `LEDIG_DOMENER`.
+- Slås av med `LEDIGHET_AV=1`.
+
 ## Økonomi
 - Fanen **Økonomi** (følger året øverst): omsetning, antall utleier, snittpris og belegg hittil i år mot samme periode i fjor,
   omsetning og antall per måned mot fjoråret, akkumulert omsetning, tabell måned for måned (last ned CSV), største kunder,

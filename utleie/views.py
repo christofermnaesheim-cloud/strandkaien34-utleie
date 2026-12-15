@@ -712,3 +712,40 @@ def okonomi(request):
         "kunder": sorted([[k, v[0], v[1]] for k, v in kunder.items()], key=lambda x: -x[2])[:10],
         "privat": sum(r["privat"] for r in mnd), "bedrift": sum(r["bedrift"] for r in mnd),
     })
+
+
+# ---------------------------------------------------------------- Offentlig ledighetskalender
+from django.views.decorators.clickjacking import xframe_options_exempt  # noqa: E402
+
+
+@xframe_options_exempt
+def ledig(request):
+    """Offentlig side uten innlogging: bare ledig/opptatt de neste 12 månedene. Ingen navn, priser eller detaljer.
+    Kan bygges inn på nettsiden (iframe) fra domenene i LEDIG_DOMENER. Slås av med LEDIGHET_AV=1."""
+    if os.environ.get("LEDIGHET_AV") == "1":
+        return HttpResponse("Ledighetskalenderen er ikke tilgjengelig.", status=404, content_type="text/plain; charset=utf-8")
+    idag = timezone.localdate()
+    start = idag.replace(day=1)
+    slutt_m = (start.month - 1 + 12) % 12 + 1
+    slutt = datetime.date(start.year + (start.month - 1 + 12) // 12, slutt_m, 1) - datetime.timedelta(days=1)
+    nokkel = f"ledig:{idag.isoformat()}"
+    opptatt = cache.get(nokkel)
+    if opptatt is None:
+        opptatt = set()
+        qs = Booking.objects.exclude(status=Booking.KANSELLERT).filter(dato__lte=slutt).filter(Q(dato__gte=start) | Q(til_dato__gte=start))
+        for b in qs:
+            d = b.dato
+            while d <= b.slutt:
+                if start <= d <= slutt:
+                    opptatt.add(d.isoformat())
+                d += datetime.timedelta(days=1)
+        opptatt = sorted(opptatt)
+        cache.set(nokkel, opptatt, 300)  # 5 minutter
+    r = render(request, "utleie/ledig.html", {
+        "opptatt": json.dumps(opptatt), "idag": idag.isoformat(), "start": start.isoformat(),
+        "innebygd": request.GET.get("innebygd") == "1",
+    })
+    domener = os.environ.get("LEDIG_DOMENER", "https://selskapslokalstavanger.no https://www.selskapslokalstavanger.no https://strandkaien34.no https://www.strandkaien34.no")
+    r["Content-Security-Policy"] = f"frame-ancestors 'self' {domener}"
+    r["Cache-Control"] = "public, max-age=300"
+    return r

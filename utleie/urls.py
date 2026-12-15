@@ -6,6 +6,7 @@ app_name = "utleie"
 urlpatterns = [
     path("", views.app, name="app"),
     path("helse/", views.helse, name="helse"),
+    path("ledig/", views.ledig, name="ledig"),
     path("api/aar/<int:aar>/", views.aar, name="aar"),
     path("api/hjem/", views.hjem, name="hjem"),
     path("api/okonomi/", views.okonomi, name="okonomi"),

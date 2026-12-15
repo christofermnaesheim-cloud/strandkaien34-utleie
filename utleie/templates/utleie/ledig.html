@@ -1,0 +1,76 @@
+{% load static %}<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ledige datoer · Strandkaien 34</title>
+<meta name="description" content="Se ledige datoer for selskapslokalet på Strandkaien 34 i Stavanger.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%226%22 fill=%22%23293b49%22/%3E%3Ctext x=%2216%22 y=%2222%22 font-size=%2214%22 font-family=%22sans-serif%22 font-weight=%22700%22 fill=%22white%22 text-anchor=%22middle%22%3ES34%3C/text%3E%3C/svg%3E">
+<style>
+:root{--navy:#293b49;--ink:#1b2430;--muted:#5d6b7a;--line:#e3e8ed;--ledig:#e6f4ea;--ledigInk:#1d6b33;--opptatt:#293b49}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:{% if innebygd %}transparent{% else %}#f2f4f6{% endif %}}
+.topp{background:var(--navy);color:#fff;padding:22px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.topp svg{height:34px;width:auto;color:#fff}.topp h1{margin:0;font-family:Georgia,serif;font-weight:400;font-size:20px;opacity:.9}
+.wrap{max-width:1100px;margin:0 auto;padding:{% if innebygd %}4px{% else %}20px{% endif %}}
+.hode{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.forkl{display:flex;gap:16px;font-size:13.5px;color:var(--muted)}.forkl i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:6px}
+.nav button{font:inherit;border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 12px;cursor:pointer;color:var(--ink)}.nav button:disabled{opacity:.35;cursor:default}
+.nav span{display:inline-block;min-width:150px;text-align:center;font-weight:600}
+.mnd{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+.m{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px}
+.m h2{margin:0 0 10px;font-family:Georgia,serif;font-weight:400;font-size:18px;color:var(--navy);text-transform:capitalize}
+.g{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.g .u{font-size:11px;color:var(--muted);padding-bottom:2px}
+.g .d{aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:7px;font-size:13.5px;font-variant-numeric:tabular-nums}
+.g .ledig{background:var(--ledig);color:var(--ledigInk)}
+.g .opptatt{background:var(--opptatt);color:#fff}
+.g .forbi{color:#b8c1ca;background:none}
+.g .idag{box-shadow:0 0 0 2px #e27730 inset}
+.note{font-size:12.5px;color:var(--muted);margin-top:14px}
+@media (max-width:600px){.nav span{min-width:110px}}
+</style>
+</head>
+<body>
+{% if not innebygd %}<div class="topp">{% include "utleie/ordmerke.svg" %}<h1>Ledige datoer i selskapslokalet</h1></div>{% endif %}
+<div class="wrap">
+  <div class="hode">
+    <div class="forkl"><span><i style="background:var(--ledig);border:1px solid #bfe3c9"></i>Ledig</span><span><i style="background:var(--opptatt)"></i>Opptatt</span></div>
+    <div class="nav"><button id="f" aria-label="Forrige måneder">◀</button> <span id="per"></span> <button id="n" aria-label="Neste måneder">▶</button></div>
+  </div>
+  <div class="mnd" id="mnd"></div>
+  <p class="note">Oppdateres automatisk. Ta kontakt via kontaktskjemaet for å booke eller høre om en dato.</p>
+</div>
+<script>
+(() => {
+  const OPPTATT = new Set({{ opptatt|safe }}), IDAG = "{{ idag }}", START = "{{ start }}";
+  const MND = ["januar","februar","mars","april","mai","juni","juli","august","september","oktober","november","desember"];
+  const iso = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+  const [sy, sm] = START.split("-").map(Number);
+  let side = 0;
+  const perSide = () => innerWidth < 600 ? 2 : innerWidth < 900 ? 4 : 6;
+  function tegn() {
+    const n = perSide(), maks = Math.ceil(12 / n) - 1; side = Math.min(side, maks);
+    let h = "";
+    for (let k = side * n; k < Math.min(12, side * n + n); k++) {
+      const f = new Date(sy, sm - 1 + k, 1), y = f.getFullYear(), m = f.getMonth(), dager = new Date(y, m + 1, 0).getDate(), off = (f.getDay() + 6) % 7;
+      h += `<div class="m"><h2>${MND[m]} ${y}</h2><div class="g">${["ma","ti","on","to","fr","lø","sø"].map(u => `<div class="u">${u}</div>`).join("")}${"<div></div>".repeat(off)}`;
+      for (let d = 1; d <= dager; d++) {
+        const k2 = iso(new Date(y, m, d)), forbi = k2 < IDAG, opp = OPPTATT.has(k2);
+        h += `<div class="d ${forbi ? "forbi" : opp ? "opptatt" : "ledig"}${k2 === IDAG ? " idag" : ""}" title="${d}. ${MND[m]}: ${forbi ? "passert" : opp ? "opptatt" : "ledig"}">${d}</div>`;
+      }
+      h += "</div></div>";
+    }
+    document.getElementById("mnd").innerHTML = h;
+    const a = new Date(sy, sm - 1 + side * n, 1), b = new Date(sy, sm - 1 + Math.min(11, side * n + n - 1), 1);
+    document.getElementById("per").textContent = `${MND[a.getMonth()].slice(0,3)} ${a.getFullYear()} – ${MND[b.getMonth()].slice(0,3)} ${b.getFullYear()}`;
+    document.getElementById("f").disabled = side === 0; document.getElementById("n").disabled = side >= maks;
+    if (parent !== window) parent.postMessage({s34ledig: document.documentElement.scrollHeight}, "*");
+  }
+  document.getElementById("f").onclick = () => { side--; tegn(); };
+  document.getElementById("n").onclick = () => { side++; tegn(); };
+  let t; addEventListener("resize", () => { clearTimeout(t); t = setTimeout(tegn, 150); });
+  tegn();
+})();
+</script>
+</body>
+</html>
