@@ -155,7 +155,7 @@ header .merke svg{height:30px;width:auto;display:block}header .merke span{font-s
 </header>
 <main>
   <div class="verktoy">
-    <div class="fane"><button id="visHjem" class="på">Hjem</button><button id="visKal">Kalender</button><button id="visListe">Liste</button><button id="visOko">Økonomi</button><button id="visHenv">Henvendelser <span id="henvAnt" class="teller" hidden></span></button></div>
+    <div class="fane"><button id="visHjem" class="på">Hjem</button><button id="visKal">Kalender</button><button id="visListe">Liste</button><button id="visOko">Økonomi</button><button id="visHenv">Henvendelser <span id="henvAnt" class="teller" hidden></span></button><button id="visLedig">Ledighet</button></div>
     <div class="forkl" id="forkl"><span><i style="background:var(--fore)"></i>Forespørsel</span><span><i style="background:var(--rod)"></i>Bekreftet</span><span><i style="background:var(--gronn)"></i>Fakturert</span><span><i style="background:var(--gul)"></i>Intern / blokkert</span><span><b style="color:var(--bad)">V</b> = vask ikke bestilt (neste 60 dager)</span></div>
     <div class="sum" id="sum"></div>
   </div>
@@ -188,6 +188,14 @@ header .merke svg{height:30px;width:auto;display:block}header .merke span{font-s
       <div class="kort"><h3>Type arrangement</h3><div id="okoTyper"></div></div>
       <div class="kort"><h3>Status og fakturering</h3><div id="okoStatus"></div></div>
     </div>
+  </div>
+  <div id="ledigFane" hidden>
+    <div class="kort" style="margin-bottom:12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+      <div style="flex:1;min-width:240px"><b>Offentlig ledighetskalender</b><br><small style="color:var(--muted)">Slik ser andre den – bare ledig/opptatt, ingen navn eller priser. Del lenken med kunder, Joar eller andre.</small></div>
+      <input id="ledigLenke" readonly style="width:auto;flex:1;min-width:260px;margin:0" onclick="this.select()">
+      <button class="btn pri" id="ledigKopier">Kopier lenke</button><a class="btn" id="ledigAapne" target="_blank" rel="noopener" style="text-decoration:none;color:inherit">Åpne</a>
+    </div>
+    <iframe id="ledigRamme" title="Ledighetskalender" style="width:100%;border:0;min-height:600px;border-radius:12px" loading="lazy"></iframe>
   </div>
   <div id="henv" hidden>
     <div style="display:flex;gap:8px;align-items:center;margin:0 0 10px;flex-wrap:wrap">
@@ -845,16 +853,20 @@ $("#neste").onclick = () => { aar++; last(); };
 $("#menyKnapp").onclick = () => $("#meny").hidden = !$("#meny").hidden;
 function visFane(f) {
   vis = f;
-  $("#oko").hidden = f !== "oko"; $("#hjem").hidden = f !== "hjem"; $("#kalWrap").hidden = f !== "kal"; $("#liste").hidden = f !== "liste"; $("#henv").hidden = f !== "henv";
-  const ren = ["hjem","henv","oko"].includes(f);
+  $("#ledigFane").hidden = f !== "ledig"; $("#oko").hidden = f !== "oko"; $("#hjem").hidden = f !== "hjem"; $("#kalWrap").hidden = f !== "kal"; $("#liste").hidden = f !== "liste"; $("#henv").hidden = f !== "henv";
+  const ren = ["hjem","henv","oko","ledig"].includes(f);
   $("#oppf").hidden = ren; $("#forkl").hidden = ren; $("#sum").hidden = ren;
-  for (const [id, n] of [["#visHjem","hjem"],["#visKal","kal"],["#visListe","liste"],["#visOko","oko"],["#visHenv","henv"]]) $(id).classList.toggle("på", f === n);
+  for (const [id, n] of [["#visHjem","hjem"],["#visKal","kal"],["#visListe","liste"],["#visOko","oko"],["#visHenv","henv"],["#visLedig","ledig"]]) $(id).classList.toggle("på", f === n);
   if (f === "oko") lastOko();
+  if (f === "ledig") { const u = location.origin + "/ledig/"; $("#ledigLenke").value = u; $("#ledigAapne").href = u; $("#ledigRamme").src = "/ledig/?innebygd=1&t=" + Date.now(); }
   if (f === "henv") lastHenv();
   if (f === "hjem") lastHjem();
 }
 $("#visHjem").onclick = () => visFane("hjem");
 $("#visOko").onclick = () => visFane("oko");
+$("#visLedig").onclick = () => visFane("ledig");
+$("#ledigKopier").onclick = async () => { try { await navigator.clipboard.writeText($("#ledigLenke").value); } catch (e) { $("#ledigLenke").select(); document.execCommand("copy"); } toast("Lenken er kopiert"); };
+addEventListener("message", e => { if (e.origin === location.origin && e.data && e.data.s34ledig) $("#ledigRamme").style.height = e.data.s34ledig + "px"; });
 $("#visKal").onclick = () => visFane("kal");
 $("#visListe").onclick = () => visFane("liste");
 $("#visHenv").onclick = () => visFane("henv");
