@@ -236,3 +236,47 @@ def svarutkast(h, led=None):
 
 def emne(h):
     return f"Re: Kontaktskjema - {h.navn}-\"{h.type_arrangement}\"" if h.type_arrangement else f"Re: Kontaktskjema - {h.navn}"
+
+
+MND_TALL = {m: i + 1 for i, m in enumerate(MND)}
+MND_TALL.update({m[:3]: i + 1 for i, m in enumerate(MND)})
+
+
+def berik_fritekst(r, tekst):
+    """Fyller inn dato, antall, telefon og type fra vanlig e-posttekst når skjemafeltene mangler."""
+    t = tekst or ""
+    if not r.get("dato_fra"):
+        datoer = []
+        for m in re.finditer(r"\b(\d{1,2})[./](\d{1,2})[./](\d{2,4})\b", t):
+            d = dato(m.group(0))
+            if d:
+                datoer.append(d)
+        idag = datetime.date.today()
+        for m in re.finditer(r"\b(\d{1,2})\.?\s*(" + "|".join(sorted(MND_TALL, key=len, reverse=True)) + r")[a-z]*\.?(?:\s+(\d{4}))?", t.lower()):
+            try:
+                y = int(m.group(3)) if m.group(3) else idag.year
+                d = datetime.date(y, MND_TALL[m.group(2)], int(m.group(1)))
+                if not m.group(3) and d < idag:
+                    d = d.replace(year=y + 1)
+                datoer.append(d)
+            except ValueError:
+                pass
+        if datoer:
+            r["dato_fra"] = datoer[0]
+            if len(datoer) > 1 and 0 < (datoer[1] - datoer[0]).days <= 3:
+                r["dato_til"] = datoer[1]
+    if not r.get("antall"):
+        m = re.search(r"(\d{1,3})\s*(personer|pers\b|gjester|stk|deltakere|mennesker)", t.lower())
+        if m:
+            r["antall"] = int(m.group(1))
+    if not r.get("telefon"):
+        m = re.search(r"(\+47\s?)?\b(\d{3}\s?\d{2}\s?\d{3}|\d{8})\b", t)
+        if m:
+            r["telefon"] = re.sub(r"\s", "", m.group(0))
+    if not r.get("type"):
+        for ord_, navn in [("konfirmasjon", "Konfirmasjon"), ("dåp", "Dåp"), ("bryllup", "Bryllup"), ("bursdag", "Bursdag"),
+                           ("julebord", "Julebord"), ("minnesamvær", "Minnesamvær"), ("festmiddag", "Festmiddag"), ("møte", "Møte")]:
+            if ord_ in t.lower():
+                r["type"] = navn
+                break
+    return r

@@ -101,6 +101,7 @@ class Henvendelse(models.Model):
     booking = models.ForeignKey(Booking, null=True, blank=True, on_delete=models.SET_NULL, related_name="henvendelser")
     besvart = models.DateTimeField(null=True, blank=True)
     raa = models.JSONField(default=dict, blank=True, editable=False)
+    svar_token = models.CharField(max_length=16, blank=True, editable=False)
 
     class Meta:
         ordering = ["-mottatt"]
@@ -108,3 +109,28 @@ class Henvendelse(models.Model):
 
     def __str__(self):
         return f"{self.mottatt:%d.%m.%Y} {self.navn}"
+
+
+class Melding(models.Model):
+    """Én e-post i tråden til en henvendelse – sendt fra appen (ut) eller mottatt fra kunden (inn)."""
+    UT, INN = "ut", "inn"
+    henvendelse = models.ForeignKey(Henvendelse, on_delete=models.CASCADE, related_name="meldinger")
+    retning = models.CharField(max_length=3, choices=[(UT, "Sendt"), (INN, "Mottatt")])
+    tid = models.DateTimeField(auto_now_add=True, db_index=True)
+    fra = models.CharField(max_length=254, blank=True)
+    til = models.CharField(max_length=254, blank=True)
+    emne = models.CharField(max_length=300, blank=True)
+    tekst = models.TextField(blank=True)
+    signatur = models.TextField(blank=True)
+    vedlegg = models.JSONField(default=list, blank=True)  # [{"navn":..., "token":...}]
+    message_id = models.CharField(max_length=300, blank=True, db_index=True)
+    in_reply_to = models.CharField(max_length=300, blank=True)
+    bruker = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL)
+    lest = models.BooleanField(default=False)
+
+    class Meta:
+        ordering = ["tid", "id"]
+        verbose_name_plural = "meldinger"
+
+    def __str__(self):
+        return f"{self.get_retning_display()} {self.tid:%d.%m %H:%M} {self.emne}"

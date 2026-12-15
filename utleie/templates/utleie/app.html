@@ -133,6 +133,12 @@ header .merke svg{height:30px;width:auto;display:block}header .merke span{font-s
 .okotab .opp{color:#1d7a36}.okotab .ned{color:var(--bad)}.okotab tr.fram td{color:var(--muted)}
 .rader div{display:grid;grid-template-columns:1fr 60px 110px;gap:10px;padding:6px 0;border-bottom:1px solid var(--line);font-size:13.5px}.rader div:last-child{border:0}.rader span:not(:first-child){text-align:right;font-variant-numeric:tabular-nums}
 .rader .bar{grid-column:1/-1;height:4px;border-radius:2px;background:var(--bg);margin-top:-3px}.rader .bar i{display:block;height:100%;border-radius:2px;background:var(--navy)}
+.traad{display:flex;flex-direction:column;gap:10px;max-height:380px;overflow:auto;padding:2px}
+.bobl{max-width:86%;border-radius:12px;padding:9px 12px;font-size:14px;white-space:pre-wrap;line-height:1.45}
+.bobl.inn{background:#eef1f4;align-self:flex-start;border-bottom-left-radius:4px}.bobl.ut{background:#293b49;color:#fff;align-self:flex-end;border-bottom-right-radius:4px}
+.bobl .meta{display:block;font-size:11.5px;opacity:.7;margin-bottom:3px;white-space:normal}.bobl .vl{display:block;font-size:12px;opacity:.85;margin-top:4px}
+.liste .r.h .tr{font-size:12px;color:var(--muted)}.liste .r.h .tr b{color:var(--bad)}
+.oppsett div.l{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}.oppsett .ok{color:#1d7a36;font-weight:600}.oppsett .nei{color:var(--bad);font-weight:600}
 .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;z-index:100}
 @media (max-width:700px){#sok{width:130px}.liste .r{grid-template-columns:80px 1fr;}.liste .r .x{display:none}header b{display:none}}
 </style>
@@ -147,6 +153,7 @@ header .merke svg{height:30px;width:auto;display:block}header .merke span{font-s
   <div class="meny"><button id="menyKnapp" aria-haspopup="true">☰</button>
     <ul id="meny" hidden>
       <li><button id="impKnapp">Importer Excel-kalender</button></li>
+      <li><button id="epostKnapp">E-post-oppsett</button></li>
       <li><a href="/admin/">Admin (brukere, alle data)</a></li>
       <li><a href="/account/two_factor/">To-trinns innlogging</a></li>
       <li><a href="/passord/">Bytt passord</a></li>
@@ -253,6 +260,7 @@ header .merke svg{height:30px;width:auto;display:block}header .merke span{font-s
         <div id="ttRad" style="margin-top:10px" hidden><button type="button" class="btn pri" id="ttKnapp">Fakturer i Tripletex …</button> <small id="ttInfo" style="color:var(--muted)"></small></div>
       </fieldset>
       <fieldset style="border:0"><legend>Notat</legend><textarea name="notat"></textarea></fieldset>
+      <div id="bTraad" hidden style="margin:10px 0"></div>
       <div id="loggBoks" hidden><fieldset style="border:0"><legend>Logg</legend><div class="logg" id="logg"></div></fieldset></div>
       <p class="feil" id="dFeil" hidden></p>
     </div>
@@ -279,14 +287,17 @@ header .merke svg{height:30px;width:auto;display:block}header .merke span{font-s
         <div id="hMelding" class="melding" style="margin-top:10px" hidden></div>
       </fieldset>
       <fieldset><legend>Kalenderen</legend><div id="hLed"></div></fieldset>
-      <fieldset style="border:0"><legend>Svarutkast</legend>
+      <fieldset id="hTraadBoks" hidden><legend>E-posttråd</legend><div id="hTraad" class="traad"></div></fieldset>
+      <fieldset style="border:0"><legend id="hSvarLegend">Svarutkast</legend>
         <textarea id="hSvar"></textarea>
+        <label class="chk" id="hPdfRad" hidden><input type="checkbox" id="hPdf"> Legg ved husregler (PDF)</label>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+          <button type="button" class="btn pri" id="hSend" hidden>Send</button>
           <button type="button" class="btn pri" id="hMail">Åpne i e-post</button>
           <button type="button" class="btn" id="hKopier">Kopier svar</button>
           <button type="button" class="btn" id="hNytt">Lag nytt utkast</button>
         </div>
-        <small style="color:var(--muted)">Utkastet tar hensyn til ledighet, antall og pris. Endre fritt før du sender – du sender selv fra Outlook.</small>
+        <small style="color:var(--muted)" id="hSvarInfo">Utkastet tar hensyn til ledighet, antall og pris. Endre fritt før du sender.</small>
       </fieldset>
     </div>
     <div class="dfot"><button type="button" class="btn" id="hAvslutt">Avslutt</button><span class="fyll"></span>
@@ -317,6 +328,14 @@ header .merke svg{height:30px;width:auto;display:block}header .merke span{font-s
     <div class="dfot"><span class="fyll"></span><button type="button" class="btn" data-lukk>Avbryt</button>
       <button type="button" class="btn" id="infoMail" title="Kun tekst – brukes på mobil">Kun tekst</button>
       <button type="submit" class="btn pri" id="infoKladd">Åpne i Outlook med vedlegg</button></div>
+  </form>
+</dialog>
+
+<dialog id="epostDlg">
+  <form method="dialog">
+    <div class="dhode"><h2>E-post-oppsett</h2><button type="button" class="lukk" data-lukk aria-label="Lukk">×</button></div>
+    <div class="dkropp oppsett" id="epostKropp"><p>Henter status …</p></div>
+    <div class="dfot"><button type="button" class="btn" id="epostTest">Send test til meg</button><span class="fyll"></span><button type="button" class="btn" data-lukk>Lukk</button><button type="button" class="btn pri" id="epostKoble">Koble til mottak av svar</button></div>
   </form>
 </dialog>
 
@@ -471,13 +490,15 @@ async function aapne(id, nyDato) {
     settStatus(b.status);
     $("#logg").innerHTML = b.logg.map(l => `<div>${l.tid}${l.bruker ? " · " + esc(l.bruker) : ""} – ${esc(l.tekst)}</div>`).join("");
     $("#loggBoks").hidden = !b.logg.length; $("#slettKnapp").hidden = false;
+    $("#bTraad").hidden = !b.henvendelser.length;
+    $("#bTraad").innerHTML = b.henvendelser.map(x => `<button type="button" class="btn" data-hapne="${x.id}">💬 Åpne e-posttråd${x.meldinger ? ` (${x.meldinger} e-poster)` : ""}</button>`).join(" ");
     $("#ttRad").hidden = !data.tripletex || !!b.faktura || b.status === "intern" || b.status === "kansellert";
     $("#infoKnapp").hidden = b.status === "intern" || b.status === "kansellert";
     $("#ttInfo").textContent = b.pris ? "" : "Legg inn pris først.";
   } else {
     $("#dTittel").textContent = "Ny booking"; skj.elements.dato.value = nyDato || data.idag;
     skj.elements.vask.value = "ikke_bestilt"; settStatus("bekreftet");
-    $("#loggBoks").hidden = true; $("#slettKnapp").hidden = true; $("#ttRad").hidden = true; $("#infoKnapp").hidden = true;
+    $("#loggBoks").hidden = true; $("#slettKnapp").hidden = true; $("#ttRad").hidden = true; $("#infoKnapp").hidden = true; $("#bTraad").hidden = true;
   }
   dlg.showModal();
   if (!id) skj.elements.tittel.focus();
@@ -613,7 +634,7 @@ const LED = {ledig: "Ledig", opptatt: "Opptatt", ukjent: "Ingen dato"};
 async function lastHenv() {
   const r = await api(`/api/henvendelser/?vis=${$("#henvVis").value}`);
   $("#henvListe").innerHTML = r.liste.map(h => `<div class="r h" data-hid="${h.id}"><div><small>${esc(h.mottatt)}</small></div>
-    <div><b>${esc(h.navn || h.epost)}</b>${h.type ? " · " + esc(h.type) : ""}${h.antall ? " · " + h.antall + " pers" : ""}<br><small>${h.fra ? "Ønsker " + fmt(h.fra) + (h.til && h.til !== h.fra ? "–" + fmt(h.til) : "") : "Ingen dato oppgitt"}</small></div>
+    <div><b>${esc(h.navn || h.epost)}</b>${h.type ? " · " + esc(h.type) : ""}${h.antall ? " · " + h.antall + " pers" : ""}<br><small>${h.fra ? "Ønsker " + fmt(h.fra) + (h.til && h.til !== h.fra ? "–" + fmt(h.til) : "") : "Ingen dato oppgitt"}</small>${h.meldinger ? ` <span class="tr">· 💬 ${h.meldinger}${h.uleste ? ` <b>(${h.uleste} ulest)</b>` : ""}</span>` : ""}</div>
     <div><span class="chip ${h.ledig}">${LED[h.ledig]}</span></div><div><span class="chip hs-${h.status}">${HS[h.status]}</span></div></div>`).join("")
     || "<p style='padding:14px'>Ingen henvendelser her ennå. De dukker opp når nettsiden er koblet til, eller når du limer inn en e-post.</p>";
 }
@@ -630,6 +651,8 @@ function visH(h) {
     : l.status === "opptatt" ? `<span class="chip opptatt">Opptatt</span> ${l.opptattAv.map(esc).join(", ")}${l.forslag.length ? `<br>Nærmeste ledige: ${l.forslag.map(fmt).join(", ")}` : ""}`
     : `<span class="chip ukjent">Ingen dato</span> Kunden har ikke oppgitt dato.`;
   $("#hSvar").value = h.svar;
+  $("#hSvarLegend").textContent = h.harSendt ? "Nytt svar" : "Svarutkast";
+  lastTraad(h);
   $("#hHold").textContent = h.booking ? "Åpne booking" : "Hold av dato";
   $("#hBook").hidden = h.status === "booket";
 }
@@ -839,6 +862,50 @@ $("#okoCsv").onclick = () => {
   const csv = "﻿" + rad.map(r => r.join(";")).join("\r\n"), a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([csv], {type: "text/csv"})); a.download = `Strandkaien34-okonomi-${A}.csv`; a.click();
 };
+
+// ---------- E-posttråd ----------
+let kanSende = false;
+async function lastTraad(h) {
+  const t = await api(`/api/henvendelse/${h.id}/traad/`); if (!t) return;
+  kanSende = t.kanSende;
+  const forste = `<div class="bobl inn"><span class="meta">${esc(h.navn || h.epost)} · ${esc(h.mottatt)} · ${h.kilde === "skjema" ? "kontaktskjema" : "første e-post"}</span>${esc(h.melding || "(ingen melding)")}</div>`;
+  $("#hTraad").innerHTML = forste + t.meldinger.map(m => `<div class="bobl ${m.retning}"><span class="meta">${m.retning === "ut" ? "Du" : esc(m.fra)} · ${esc(m.tid)}${m.emne ? " · " + esc(m.emne) : ""}</span>${esc(m.tekst)}${m.vedlegg.length ? `<span class="vl">📎 ${m.vedlegg.map(esc).join(", ")}</span>` : ""}</div>`).join("");
+  $("#hTraadBoks").hidden = !t.meldinger.length;
+  $("#hMelding").hidden = !!t.meldinger.length || !h.melding;
+  if (t.meldinger.length) $("#hTraad").scrollTop = 1e6;
+  $("#hSend").hidden = !kanSende; $("#hPdfRad").hidden = !kanSende;
+  $("#hMail").textContent = kanSende ? "Åpne i Outlook" : "Åpne i e-post"; $("#hMail").classList.toggle("pri", !kanSende);
+  $("#hSvarInfo").textContent = kanSende ? "«Send» sender fra post@strandkaien34.no. Svar fra kunden kommer inn her i tråden." : "Utkastet tar hensyn til ledighet, antall og pris. Endre fritt før du sender – du sender selv fra Outlook.";
+}
+$("#hSend").onclick = async () => {
+  const f = $("#hSkjema").elements, epost = f.epost.value.trim();
+  if (!epost.includes("@")) { toast("Legg inn kundens e-post først"); return; }
+  if (!confirm(`Sende svaret til ${epost}?`)) return;
+  $("#hSend").disabled = true; $("#hSend").textContent = "Sender …";
+  const r = await api("/api/henvendelse/send/", {method: "POST", headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({id: aktivH.id, tekst: $("#hSvar").value, epost, husregler: $("#hPdf").checked})});
+  $("#hSend").disabled = false; $("#hSend").textContent = "Send";
+  if (r.feil) { toast(r.feil); return; }
+  $("#hPdf").checked = false; toast("Sendt"); visH(r.henvendelse); lastHenv(); last();
+};
+document.addEventListener("click", e => { const b = e.target.closest("[data-hapne]"); if (b) { e.preventDefault(); dlg.close(); aapneH(+b.dataset.hapne); } });
+async function visEpostOppsett() {
+  const d = await api("/api/epost/status/");
+  const rad = (t, ok, info) => `<div class="l"><span>${t}</span><span class="${ok ? "ok" : "nei"}">${ok ? "✓ " : "✗ "}${info}</span></div>`;
+  $("#epostKropp").innerHTML = rad("Brevo API-nøkkel (EMAIL_API_KEY)", d.apiNokkel, d.apiNokkel ? "lagt inn" : "mangler i Railway") +
+    `<div class="l"><span>Avsender</span><span>${esc(d.fra)}</span></div>` +
+    `<div class="l"><span>Svar fra kunder tas imot på</span><span>*@${esc(d.svarDomene)}</span></div>` +
+    rad("Mottak koblet til i Brevo", d.mottak, d.mottak === null ? "krever API-nøkkel" : d.mottak ? "aktivt" : "ikke koblet til ennå") +
+    rad("Varsel om nye svar (VARSEL_EPOST)", !!d.varsel, d.varsel ? esc(d.varsel) : "ikke satt – legg inn din e-post i Railway") +
+    (d.feil ? `<p class="feil">${esc(d.feil)}</p>` : "") +
+    `<p style="font-size:12.5px;color:var(--muted)">Mottaket virker først når Relevant har lagt inn MX-oppføringene for ${esc(d.svarDomene)} og domenet er verifisert i Brevo.</p>`;
+  $("#epostKoble").hidden = !d.apiNokkel || d.mottak; $("#epostTest").hidden = !d.apiNokkel;
+}
+$("#epostKnapp").onclick = () => { $("#meny").hidden = true; $("#epostDlg").showModal(); visEpostOppsett(); };
+$("#epostKoble").onclick = async () => { const r = await api("/api/epost/koble/", {method: "POST"}); toast(r.feil || r.melding); visEpostOppsett(); };
+$("#epostTest").onclick = async () => { const r = await api("/api/epost/test/", {method: "POST"}); toast(r.feil || r.melding); };
+// Lenke fra varsel: #henvendelse-12
+if (/^#henvendelse-(\d+)$/.test(location.hash)) { const id = +location.hash.split("-")[1]; setTimeout(() => { visFane("henv"); aapneH(id); history.replaceState(null, "", "/"); }, 300); }
 
 // ---------- klikk ----------
 document.addEventListener("click", e => {

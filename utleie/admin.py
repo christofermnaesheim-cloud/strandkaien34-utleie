@@ -28,3 +28,13 @@ class HenvendelseAdmin(admin.ModelAdmin):
     list_display = ("mottatt", "navn", "type_arrangement", "antall", "dato_fra", "status", "kilde")
     list_filter = ("status", "kilde")
     search_fields = ("navn", "epost", "telefon", "melding")
+
+
+from .models import Melding  # noqa: E402
+
+
+@admin.register(Melding)
+class MeldingAdmin(admin.ModelAdmin):
+    list_display = ("tid", "retning", "fra", "til", "emne", "henvendelse")
+    list_filter = ("retning",)
+    search_fields = ("fra", "til", "emne", "tekst")

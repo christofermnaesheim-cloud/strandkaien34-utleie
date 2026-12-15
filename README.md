@@ -45,6 +45,14 @@ Django + PostgreSQL, hostet på Railway (samme oppsett som Boat Adventure Drift)
   type arrangement og status for fakturering.
 - Omsetning = bekreftede og fakturerte bookinger fordelt på startdato, med beløpet som er lagt inn i bookingen.
 
+## E-posttråder (svar fra appen)
+- I hver henvendelse vises hele tråden. **Send** sender svaret fra post@strandkaien34.no via Brevo (valgfritt med husregler-PDF),
+  med svaradresse `h<id>-<token>@svar.strandkaien34.no`.
+- Kundens svar tas imot av Brevo (inbound parsing på `SVAR_DOMENE`, MX → inbound1/inbound2.sendinblue.com) og sendes til
+  `/api/epost-inn/<hemmelighet>/` (hemmeligheten er avledet fra SECRET_KEY). Svaret legges i riktig tråd (adresse → In-Reply-To →
+  avsender), henvendelsen blir «Ny» igjen og det sendes et varsel til `VARSEL_EPOST`. Ukjent e-post blir ny henvendelse.
+- Meny → **E-post-oppsett**: status, **Koble til mottak av svar** (oppretter webhook i Brevo) og **Send test til meg**.
+
 ## Husregler på e-post
 - Knappen **✉ Send husregler …** i bookingen viser e-posten (personlig hilsen, dato og husreglene fra «S34 info ved leie»).
 - **Åpne i Outlook med vedlegg** laster ned en e-postkladd (.eml med `X-Unsent: 1`) som Outlook åpner som ny e-post med
@@ -68,6 +76,9 @@ Django + PostgreSQL, hostet på Railway (samme oppsett som Boat Adventure Drift)
 | `ADMIN_BRUKER`, `ADMIN_EPOST`, `ADMIN_PASSORD` | Første bruker (brukes bare når det ikke finnes brukere) |
 | `SKJEMA_NOKKEL` | Hemmelig nøkkel som nettsiden sender med henvendelser |
 | `STANDARD_PRIS`, `MAKS_SITTENDE` | Valgfritt. Pris i svarutkast (10000) og antall før spørsmål om sitteplass (40) |
+| `EMAIL_API_KEY` | Brevo API-nøkkel (egen Brevo-konto for Strandkaien 34) – sending og mottak av e-post |
+| `VARSEL_EPOST` | Din e-post for varsel når en kunde svarer |
+| `SVAR_DOMENE`, `EMAIL_FRA` | Valgfritt. Standard `svar.strandkaien34.no` og «Strandkaien 34 <post@strandkaien34.no>» |
 | `TRIPLETEX_TOKEN` | API-nøkkel fra Tripletex (Selskap → Ansatte → deg → API-tilgang) |
 | `TRIPLETEX_PRODUKT_BEDRIFT`, `TRIPLETEX_PRODUKT_PRIVAT`, `TRIPLETEX_FORFALL_DAGER` | Valgfritt. Standard 3601, 3600 og 14 |
 | `ALLOWED_HOSTS`, `CSRF_TRUSTED_ORIGINS` | Bare ved eget domene, f.eks. `utleie.strandkaien34.no` / `https://utleie.strandkaien34.no` |

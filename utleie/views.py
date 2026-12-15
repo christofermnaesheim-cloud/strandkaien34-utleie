@@ -107,6 +107,7 @@ def aar(request, aar):
 def booking(request, bid):
     b = get_object_or_404(Booking, pk=bid)
     d = _ut(b)
+    d["henvendelser"] = [{"id": x.id, "meldinger": x.meldinger.count()} for x in b.henvendelser.all()]
     d["logg"] = [{"tid": timezone.localtime(h.tid).strftime("%d.%m.%Y %H:%M"),
                   "bruker": h.bruker.get_username() if h.bruker else "", "tekst": h.tekst} for h in b.hendelser.all()[:50]]
     return JsonResponse(d)
@@ -352,10 +353,19 @@ def _h_ut(h, full=False):
     d = {"id": h.id, "mottatt": timezone.localtime(h.mottatt).strftime("%d.%m.%Y %H:%M"), "kilde": h.kilde, "navn": h.navn,
          "epost": h.epost, "telefon": h.telefon, "type": h.type_arrangement, "antall": h.antall,
          "fra": h.dato_fra.isoformat() if h.dato_fra else "", "til": h.dato_til.isoformat() if h.dato_til else "",
-         "status": h.status, "booking": h.booking_id}
+         "status": h.status, "booking": h.booking_id,
+         "meldinger": h.meldinger.count(), "uleste": h.meldinger.filter(retning="inn", lest=False).count()}
     if full:
         led = hv.ledighet(h)
-        d.update({"melding": h.melding, "ledighet": led, "svar": h.svar or hv.svarutkast(h, led), "emne": hv.emne(h)})
+        har_sendt = h.meldinger.filter(retning="ut").exists()
+        if h.svar:
+            svar = h.svar
+        elif har_sendt:
+            fn = hv.fornavn(h.navn)
+            svar = (f"Hei {fn}," if fn else "Hei,") + "\n\n\n\n" + hv.SIGNATUR
+        else:
+            svar = hv.svarutkast(h, led)
+        d.update({"melding": h.melding, "ledighet": led, "svar": svar, "emne": hv.emne(h), "harSendt": har_sendt})
     else:
         d["ledig"] = hv.ledighet(h)["status"]
     return d
@@ -420,7 +430,7 @@ def henvendelse(request, hid):
 @require_POST
 def henvendelse_lim_inn(request):
     tekst = json.loads(request.body or "{}").get("tekst", "")
-    r = hv.tolk_felt(hv.par_fra_tekst(tekst))
+    r = hv.berik_fritekst(hv.tolk_felt(hv.par_fra_tekst(tekst)), tekst)
     if not (r["navn"] or r["epost"] or r["telefon"]):
         return JsonResponse({"feil": "Fant ikke navn, e-post eller telefon i teksten. Lim inn hele e-posten."}, status=400)
     h = _lagre_henvendelse(r, "e-post", {"tekst": tekst[:10000]})
@@ -749,3 +759,110 @@ def ledig(request):
     r["Content-Security-Policy"] = f"frame-ancestors 'self' {domener}"
     r["Cache-Control"] = "public, max-age=300"
     return r
+
+
+# ---------------------------------------------------------------- E-posttråder
+from . import traad  # noqa: E402
+from .models import Melding  # noqa: E402
+
+
+def _melding_ut(m):
+    return {"id": m.id, "retning": m.retning, "tid": timezone.localtime(m.tid).strftime("%d.%m.%Y %H:%M"), "fra": m.fra, "til": m.til,
+            "emne": m.emne, "tekst": m.tekst, "vedlegg": [v.get("navn") for v in m.vedlegg or []],
+            "bruker": m.bruker.get_username() if m.bruker else ""}
+
+
+@beskyttet(api=True)
+def traad_hent(request, hid):
+    h = get_object_or_404(Henvendelse, pk=hid)
+    meldinger = list(h.meldinger.all())
+    h.meldinger.filter(retning=Melding.INN, lest=False).update(lest=True)
+    return JsonResponse({"meldinger": [_melding_ut(m) for m in meldinger], "kanSende": ep.konfigurert(),
+                         "svaradresse": f"h{h.id}-…@{traad.SVAR_DOMENE}"})
+
+
+@beskyttet(api=True)
+@require_POST
+def traad_send(request):
+    d = json.loads(request.body or "{}")
+    h = get_object_or_404(Henvendelse, pk=d.get("id"))
+    tekst = (d.get("tekst") or "").strip()
+    if not tekst:
+        return JsonResponse({"feil": "Skriv en melding først."}, status=400)
+    if d.get("epost"):
+        h.epost = d["epost"].strip()
+        h.save(update_fields=["epost"])
+    emne = (d.get("emne") or "").strip() or hv.emne(h)
+    vedlegg = _husregler_pdf() if d.get("husregler") else None
+    try:
+        traad.send(h, tekst, emne, bruker=request.user, vedlegg=vedlegg)
+    except ep.EpostFeil as e:
+        return JsonResponse({"feil": str(e)}, status=400)
+    if h.booking_id and d.get("husregler"):
+        b = h.booking
+        b.info_sendt = True
+        b.save(update_fields=["info_sendt", "endret"])
+        Hendelse.objects.create(booking=b, bruker=request.user, tekst=f"S34-info (husregler) sendt i e-posttråden til {h.epost}")
+    return JsonResponse({"ok": True, "henvendelse": _h_ut(h, full=True)})
+
+
+@csrf_exempt
+@require_POST
+def epost_inn(request, hemmelig):
+    """Mottak fra Brevo inbound parsing. Adressen inneholder en hemmelighet avledet fra SECRET_KEY."""
+    if not hmac.compare_digest(hemmelig, traad.inn_hemmelighet()):
+        return JsonResponse({"feil": "ukjent"}, status=404)
+    try:
+        data = json.loads(request.body or "{}")
+    except json.JSONDecodeError:
+        return JsonResponse({"feil": "ugyldig JSON"}, status=400)
+    resultat = []
+    for item in data.get("items") or []:
+        m, hvordan = traad.ta_imot(item)
+        resultat.append(hvordan)
+        if m:
+            traad.varsle(m, request.build_absolute_uri("/") + f"#henvendelse-{m.henvendelse_id}")
+    return JsonResponse({"ok": True, "resultat": resultat})
+
+
+@beskyttet(api=True)
+def epost_status(request):
+    url = request.build_absolute_uri(f"/api/epost-inn/{traad.inn_hemmelighet()}/")
+    d = {"apiNokkel": ep.konfigurert(), "fra": ep.FRA, "svarDomene": traad.SVAR_DOMENE,
+         "varsel": os.environ.get("VARSEL_EPOST", ""), "mottak": None, "mottakUrl": url.replace(traad.inn_hemmelighet(), "…")}
+    if ep.konfigurert():
+        try:
+            hooks = ep.brevo("GET", "/webhooks?type=inbound").get("webhooks", [])
+            d["mottak"] = any(w.get("url") == url for w in hooks)
+        except ep.EpostFeil as e:
+            d["feil"] = str(e)
+    return JsonResponse(d)
+
+
+@beskyttet(api=True)
+@require_POST
+def epost_koble(request):
+    """Oppretter inbound-webhooken i Brevo for SVAR_DOMENE (én gang)."""
+    url = request.build_absolute_uri(f"/api/epost-inn/{traad.inn_hemmelighet()}/")
+    if url.startswith("http://") and not settings.DEBUG:
+        url = "https://" + url[7:]
+    try:
+        hooks = ep.brevo("GET", "/webhooks?type=inbound").get("webhooks", [])
+        if any(w.get("url") == url for w in hooks):
+            return JsonResponse({"ok": True, "melding": "Mottaket var allerede koblet til."})
+        ep.brevo("POST", "/webhooks", {"type": "inbound", "events": ["inboundEmailProcessed"], "url": url,
+                                       "domain": traad.SVAR_DOMENE, "description": "Strandkaien 34 utleie – svar fra kunder"})
+    except ep.EpostFeil as e:
+        return JsonResponse({"feil": str(e)}, status=400)
+    return JsonResponse({"ok": True, "melding": f"Mottak koblet til for {traad.SVAR_DOMENE}."})
+
+
+@beskyttet(api=True)
+@require_POST
+def epost_test(request):
+    til = os.environ.get("VARSEL_EPOST") or request.user.email
+    try:
+        ep.send(til, "Test fra Strandkaien 34 utleie", "Dette er en test. E-post fra appen fungerer.\n\n" + hv.SIGNATUR)
+    except ep.EpostFeil as e:
+        return JsonResponse({"feil": str(e)}, status=400)
+    return JsonResponse({"ok": True, "melding": f"Test sendt til {til}."})
