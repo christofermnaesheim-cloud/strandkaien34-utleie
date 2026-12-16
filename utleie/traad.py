@@ -1,7 +1,7 @@
 """E-posttråder for henvendelser: sende fra appen og ta imot svar via Brevo inbound parsing.
 
-Utgående e-post sendes fra post@strandkaien34.no med Reply-To h<id>-<token>@<SVAR_DOMENE>. Når kunden svarer,
-tar Brevo imot e-posten på underdomenet og sender den som JSON til /api/epost-inn/<hemmelig>/. Svaret kobles til
+Utgående e-post sendes fra og med svaradresse post@strandkaien34.no. Relevant videresender post@ til
+inn@<SVAR_DOMENE>, der Brevo tar imot e-posten og sender den som JSON til /api/epost-inn/<hemmelig>/. Svaret kobles til
 riktig henvendelse via adressen, In-Reply-To eller avsenderens e-post (åpne henvendelser siste 90 dager).
 E-post som ikke hører til noen tråd blir ny henvendelse.
 """
@@ -37,6 +37,13 @@ def svaradresse(h):
     return f"h{h.id}-{h.svar_token}@{SVAR_DOMENE}"
 
 
+def svar_til(h):
+    """Svaradressen kunden ser. Standard post@ (ryddig for kunden); TRAAD_SVARADRESSE=1 gir egen adresse per tråd."""
+    if os.environ.get("TRAAD_SVARADRESSE", "").strip() in ("1", "ja", "true"):
+        return svaradresse(h)
+    return None  # epost.send bruker EMAIL_SVAR_TIL / avsender (post@strandkaien34.no)
+
+
 def send(h, tekst, emne, bruker=None, vedlegg=None):
     """Sender svar fra appen og lagrer det i tråden."""
     if "@" not in (h.epost or ""):
@@ -47,7 +54,7 @@ def send(h, tekst, emne, bruker=None, vedlegg=None):
         headers = {"In-Reply-To": forrige.message_id, "References": forrige.message_id}
     html = "<div style=\"font-family:-apple-system,'Segoe UI',Roboto,Arial,sans-serif;font-size:15px;line-height:1.5;color:#1b2430;white-space:pre-wrap\">" + \
         _esc(tekst) + "</div>"
-    mid = ep.send(h.epost, emne, tekst, html, vedlegg=vedlegg, svar_til=svaradresse(h), headers=headers or None)
+    mid = ep.send(h.epost, emne, tekst, html, vedlegg=vedlegg, svar_til=svar_til(h), headers=headers or None)
     m = Melding.objects.create(henvendelse=h, retning=Melding.UT, fra=parseaddr(ep.FRA)[1], til=h.epost, emne=emne, tekst=tekst,
                                vedlegg=[{"navn": n} for n, _ in (vedlegg or [])], message_id=mid or "",
                                in_reply_to=forrige.message_id if forrige else "", bruker=bruker, lest=True)
@@ -138,6 +145,6 @@ def varsle(m, lenke):
     utdrag = (m.tekst or "")[:600]
     tekst = f"Nytt svar fra {h.navn or m.fra} ({m.fra}):\n\n{utdrag}\n\nÅpne i appen: {lenke}\n\nSvar fra appen, så holdes hele tråden samlet."
     try:
-        ep.send(til, f"Nytt svar: {h.navn or m.fra} – {m.emne or 'henvendelse'}"[:200], tekst)
+        ep.send(til, f"Nytt svar i appen fra {h.navn or m.fra}"[:200], tekst)
     except ep.EpostFeil:
         pass
