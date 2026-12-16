@@ -895,11 +895,11 @@ async function visEpostOppsett() {
   $("#epostKropp").innerHTML = rad("Brevo API-nøkkel (EMAIL_API_KEY)", d.apiNokkel, d.apiNokkel ? "lagt inn" : "mangler i Railway") +
     `<div class="l"><span>Avsender</span><span>${esc(d.fra)}</span></div>` +
     `<div class="l"><span>Svar fra kunder tas imot på</span><span>*@${esc(d.svarDomene)}</span></div>` +
-    rad("Mottak koblet til i Brevo", d.mottak, d.mottak === null ? "krever API-nøkkel" : d.mottak ? "aktivt" : "ikke koblet til ennå") +
+    rad("Mottak koblet til i Brevo", d.mottak, d.mottak === null ? (d.apiNokkel ? "kunne ikke sjekke" : "krever API-nøkkel") : d.mottak ? "aktivt" : "ikke koblet til ennå") +
     rad("Varsel om nye svar (VARSEL_EPOST)", !!d.varsel, d.varsel ? esc(d.varsel) : "ikke satt – legg inn din e-post i Railway") +
     (d.feil ? `<p class="feil">${esc(d.feil)}</p>` : "") +
     `<p style="font-size:12.5px;color:var(--muted)">Mottaket virker først når Relevant har lagt inn MX-oppføringene for ${esc(d.svarDomene)} og domenet er verifisert i Brevo.</p>`;
-  $("#epostKoble").hidden = !d.apiNokkel || d.mottak; $("#epostTest").hidden = !d.apiNokkel;
+  $("#epostKoble").hidden = !d.apiNokkel || d.mottak === true; $("#epostTest").hidden = !d.apiNokkel;
 }
 $("#epostKnapp").onclick = () => { $("#meny").hidden = true; $("#epostDlg").showModal(); visEpostOppsett(); };
 $("#epostKoble").onclick = async () => { const r = await api("/api/epost/koble/", {method: "POST"}); toast(r.feil || r.melding); visEpostOppsett(); };

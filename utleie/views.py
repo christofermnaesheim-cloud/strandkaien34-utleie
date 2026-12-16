@@ -6,6 +6,7 @@ import urllib.request
 from decimal import Decimal, InvalidOperation
 from functools import wraps
 
+from django.conf import settings
 from django.contrib.auth.decorators import login_required
 from django.core.cache import cache
 from django.db import transaction
@@ -825,15 +826,26 @@ def epost_inn(request, hemmelig):
     return JsonResponse({"ok": True, "resultat": resultat})
 
 
+def _inbound_hooks():
+    """Brevo svarer 400 «document_not_found» når det ikke finnes noen webhooks – det betyr bare en tom liste."""
+    try:
+        return ep.brevo("GET", "/webhooks?type=inbound").get("webhooks", [])
+    except ep.EpostFeil as e:
+        if "document_not_found" in str(e) or "does not exist" in str(e):
+            return []
+        raise
+
+
 @beskyttet(api=True)
 def epost_status(request):
     url = request.build_absolute_uri(f"/api/epost-inn/{traad.inn_hemmelighet()}/")
+    if url.startswith("http://") and not settings.DEBUG:
+        url = "https://" + url[7:]
     d = {"apiNokkel": ep.konfigurert(), "fra": ep.FRA, "svarDomene": traad.SVAR_DOMENE,
          "varsel": os.environ.get("VARSEL_EPOST", ""), "mottak": None, "mottakUrl": url.replace(traad.inn_hemmelighet(), "…")}
     if ep.konfigurert():
         try:
-            hooks = ep.brevo("GET", "/webhooks?type=inbound").get("webhooks", [])
-            d["mottak"] = any(w.get("url") == url for w in hooks)
+            d["mottak"] = any(w.get("url") == url for w in _inbound_hooks())
         except ep.EpostFeil as e:
             d["feil"] = str(e)
     return JsonResponse(d)
@@ -847,8 +859,7 @@ def epost_koble(request):
     if url.startswith("http://") and not settings.DEBUG:
         url = "https://" + url[7:]
     try:
-        hooks = ep.brevo("GET", "/webhooks?type=inbound").get("webhooks", [])
-        if any(w.get("url") == url for w in hooks):
+        if any(w.get("url") == url for w in _inbound_hooks()):
             return JsonResponse({"ok": True, "melding": "Mottaket var allerede koblet til."})
         ep.brevo("POST", "/webhooks", {"type": "inbound", "events": ["inboundEmailProcessed"], "url": url,
                                        "domain": traad.SVAR_DOMENE, "description": "Strandkaien 34 utleie – svar fra kunder"})
