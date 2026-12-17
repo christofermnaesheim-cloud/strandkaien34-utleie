@@ -826,7 +826,7 @@ def epost_inn(request, hemmelig):
         m, hvordan = traad.ta_imot(item)
         resultat.append(hvordan)
         if m:
-            traad.varsle(m, request.build_absolute_uri("/") + f"#henvendelse-{m.henvendelse_id}")
+            traad.varsle(m, request.build_absolute_uri("/") + f"?henvendelse={m.henvendelse_id}")
     return JsonResponse({"ok": True, "resultat": resultat})
 
 

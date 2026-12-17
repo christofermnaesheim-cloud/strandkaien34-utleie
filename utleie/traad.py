@@ -145,6 +145,11 @@ def varsle(m, lenke):
     utdrag = (m.tekst or "")[:600]
     tekst = f"Nytt svar fra {h.navn or m.fra} ({m.fra}):\n\n{utdrag}\n\nÅpne i appen: {lenke}\n\nSvar fra appen, så holdes hele tråden samlet."
     try:
-        ep.send(til, f"Nytt svar i appen fra {h.navn or m.fra}"[:200], tekst)
+        html = ("<div style=\"font-family:-apple-system,'Segoe UI',Roboto,Arial,sans-serif;font-size:15px;line-height:1.5;color:#1b2430\">"
+                f"<p>Nytt svar fra <b>{_esc(h.navn or m.fra)}</b> ({_esc(m.fra)}):</p>"
+                f"<blockquote style=\"margin:0 0 18px;padding:8px 14px;border-left:3px solid #293B49;background:#f3f5f7;white-space:pre-wrap\">{_esc(utdrag)}</blockquote>"
+                f"<p><a href=\"{lenke}\" style=\"display:inline-block;background:#293B49;color:#fff;text-decoration:none;padding:10px 18px;border-radius:6px\">Åpne henvendelsen i appen</a></p>"
+                "<p style=\"color:#667;font-size:13px\">Svar fra appen, så holdes hele tråden samlet.</p></div>")
+        ep.send(til, f"Nytt svar i appen fra {h.navn or m.fra}"[:200], tekst, html)
     except ep.EpostFeil:
         pass

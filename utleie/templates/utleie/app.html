@@ -904,8 +904,10 @@ async function visEpostOppsett() {
 $("#epostKnapp").onclick = () => { $("#meny").hidden = true; $("#epostDlg").showModal(); visEpostOppsett(); };
 $("#epostKoble").onclick = async () => { const r = await api("/api/epost/koble/", {method: "POST"}); toast(r.feil || r.melding); visEpostOppsett(); };
 $("#epostTest").onclick = async () => { const r = await api("/api/epost/test/", {method: "POST"}); toast(r.feil || r.melding); };
-// Lenke fra varsel: #henvendelse-12
-if (/^#henvendelse-(\d+)$/.test(location.hash)) { const id = +location.hash.split("-")[1]; setTimeout(() => { visFane("henv"); aapneH(id); history.replaceState(null, "", "/"); }, 300); }
+// Lenke fra varsel: /?henvendelse=12 (overlever innlogging) eller #henvendelse-12
+{ const q = new URLSearchParams(location.search).get("henvendelse"); const m = /^#henvendelse-(\d+)$/.exec(location.hash);
+  const id = +(q || (m && m[1]) || 0);
+  if (id) setTimeout(() => { visFane("henv"); aapneH(id); history.replaceState(null, "", "/"); }, 300); }
 
 // ---------- klikk ----------
 document.addEventListener("click", e => {
