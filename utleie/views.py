@@ -373,12 +373,16 @@ def _h_ut(h, full=False):
 
 
 def _lagre_henvendelse(r, kilde, raa):
-    # Samme kunde og dato nylig? Da er det en dobbel innsending eller samme e-post limt inn to ganger.
+    # Dobbel innsending (samme kunde og dato innen 30 min) eller samme e-post limt inn to ganger (samme tekst, 7 dager).
+    # Avsluttede henvendelser gjenbrukes aldri; da blir det en ny.
     if r["epost"] or r["telefon"]:
-        like = Henvendelse.objects.filter(mottatt__gte=timezone.now() - datetime.timedelta(days=7), dato_fra=r["dato_fra"])
+        like = Henvendelse.objects.filter(mottatt__gte=timezone.now() - datetime.timedelta(days=7), dato_fra=r["dato_fra"]) \
+            .exclude(status=Henvendelse.AVSLUTTET)
         like = like.filter(epost=r["epost"]) if r["epost"] else like.filter(telefon=r["telefon"])
-        if (h := like.first()):
-            return h
+        nylig = timezone.now() - datetime.timedelta(minutes=30)
+        for h in like:
+            if h.mottatt >= nylig or (r["melding"] and (h.melding or "").strip() == r["melding"].strip()):
+                return h
     h = Henvendelse(kilde=kilde, navn=r["navn"], epost=r["epost"], telefon=r["telefon"], type_arrangement=r["type"],
                     antall=r["antall"], dato_fra=r["dato_fra"], dato_til=r["dato_til"], melding=r["melding"], raa=raa)
     h.save()
