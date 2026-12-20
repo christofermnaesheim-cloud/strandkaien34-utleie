@@ -52,8 +52,7 @@ def send(h, tekst, emne, bruker=None, vedlegg=None):
     headers = {}
     if forrige:
         headers = {"In-Reply-To": forrige.message_id, "References": forrige.message_id}
-    html = "<div style=\"font-family:-apple-system,'Segoe UI',Roboto,Arial,sans-serif;font-size:15px;line-height:1.5;color:#1b2430;white-space:pre-wrap\">" + \
-        _esc(tekst) + "</div>"
+    html = tekst_til_html(tekst)
     mid = ep.send(h.epost, emne, tekst, html, vedlegg=vedlegg, svar_til=svar_til(h), headers=headers or None)
     m = Melding.objects.create(henvendelse=h, retning=Melding.UT, fra=parseaddr(ep.FRA)[1], til=h.epost, emne=emne, tekst=tekst,
                                vedlegg=[{"navn": n} for n, _ in (vedlegg or [])], message_id=mid or "",
@@ -64,6 +63,15 @@ def send(h, tekst, emne, bruker=None, vedlegg=None):
     h.svar = ""
     h.save(update_fields=["status", "besvart", "svar"])
     return m
+
+
+def tekst_til_html(tekst):
+    """Linjeskift som <p>/<br> i stedet for CSS white-space, som mange e-postprogrammer (Outlook-appen, Gmail) ignorerer."""
+    avsnitt = re.split(r"\n\s*\n", (tekst or "").replace("\r\n", "\n").strip())
+    stil = "margin:0 0 14px 0"
+    deler = [f'<p style="{stil}">' + _esc(a).replace("\n", "<br>\n") + "</p>" for a in avsnitt if a.strip()]
+    return ("<div style=\"font-family:-apple-system,'Segoe UI',Roboto,Arial,sans-serif;font-size:15px;line-height:1.5;color:#1b2430\">"
+            + "\n".join(deler) + "</div>")
 
 
 def _esc(s):
@@ -147,7 +155,7 @@ def varsle(m, lenke):
     try:
         html = ("<div style=\"font-family:-apple-system,'Segoe UI',Roboto,Arial,sans-serif;font-size:15px;line-height:1.5;color:#1b2430\">"
                 f"<p>Nytt svar fra <b>{_esc(h.navn or m.fra)}</b> ({_esc(m.fra)}):</p>"
-                f"<blockquote style=\"margin:0 0 18px;padding:8px 14px;border-left:3px solid #293B49;background:#f3f5f7;white-space:pre-wrap\">{_esc(utdrag)}</blockquote>"
+                f"<blockquote style=\"margin:0 0 18px;padding:8px 14px;border-left:3px solid #293B49;background:#f3f5f7\">{_esc(utdrag).replace(chr(10), '<br>')}</blockquote>"
                 f"<p><a href=\"{lenke}\" style=\"display:inline-block;background:#293B49;color:#fff;text-decoration:none;padding:10px 18px;border-radius:6px\">Åpne henvendelsen i appen</a></p>"
                 "<p style=\"color:#667;font-size:13px\">Svar fra appen, så holdes hele tråden samlet.</p></div>")
         ep.send(til, f"Nytt svar i appen fra {h.navn or m.fra}"[:200], tekst, html)
