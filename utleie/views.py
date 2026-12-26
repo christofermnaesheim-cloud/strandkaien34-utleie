@@ -372,6 +372,25 @@ def _h_ut(h, full=False):
     return d
 
 
+def _slaa_sammen(h, r, raa):
+    """Ny innsending som ligner en eksisterende: ta vare på det som er nytt (melding, tomme felt) i stedet for å miste det."""
+    endret = []
+    for felt, nokkel in (("navn", "navn"), ("telefon", "telefon"), ("type_arrangement", "type"), ("antall", "antall"), ("dato_til", "dato_til")):
+        if r.get(nokkel) and not getattr(h, felt):
+            setattr(h, felt, r[nokkel]); endret.append(felt)
+    ny = (r.get("melding") or "").strip()
+    gammel = (h.melding or "").strip()
+    if ny and ny not in gammel:
+        h.melding = (gammel + "\n\n" + ny if gammel else ny)[:5000]; endret.append("melding")
+    if r.get("type") and h.type_arrangement and r["type"] != h.type_arrangement and r["type"] not in h.melding:
+        h.melding = (h.melding + f"\n\n(Ny innsending med type: {r['type']})").strip()[:5000]; endret.append("melding")
+    if endret:
+        if isinstance(h.raa, dict) and raa:
+            h.raa = {**h.raa, "senere_innsending": raa}; endret.append("raa")
+        h.save(update_fields=sorted(set(endret)))
+    return h
+
+
 def _lagre_henvendelse(r, kilde, raa):
     # Dobbel innsending (samme kunde og dato innen 30 min) eller samme e-post limt inn to ganger (samme tekst, 7 dager).
     # Avsluttede henvendelser gjenbrukes aldri; da blir det en ny.
@@ -382,7 +401,7 @@ def _lagre_henvendelse(r, kilde, raa):
         nylig = timezone.now() - datetime.timedelta(minutes=30)
         for h in like:
             if h.mottatt >= nylig or (r["melding"] and (h.melding or "").strip() == r["melding"].strip()):
-                return h
+                return _slaa_sammen(h, r, raa)
     h = Henvendelse(kilde=kilde, navn=r["navn"], epost=r["epost"], telefon=r["telefon"], type_arrangement=r["type"],
                     antall=r["antall"], dato_fra=r["dato_fra"], dato_til=r["dato_til"], melding=r["melding"], raa=raa)
     h.save()
